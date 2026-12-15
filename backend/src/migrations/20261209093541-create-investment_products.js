@@ -35,7 +35,10 @@ module.exports = {
               type:Sequelize.BOOLEAN,
               default:true
           }
-      });
+      },
+    {
+          timestamps: true
+          });
   },
 
   async down (queryInterface, Sequelize) {
