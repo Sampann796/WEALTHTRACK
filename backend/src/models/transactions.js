@@ -7,6 +7,14 @@ const transactions = sequelize.define('transactions', {
         primaryKey: true,
         autoIncrement: true
     },
+     userId: {
+        type: DataTypes.INTEGER,
+        allowNull: false
+    },
+    investment_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false
+    },
     transaction_type:{
         type:DataTypes.ENUM('INVEST','WITHDRAW'),
         allowNull: false

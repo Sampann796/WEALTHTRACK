@@ -6,15 +6,14 @@ require('dotenv').config();
 const registerUser = async (userData) => {
     const {name, email, mobile, password} = userData;
     
-    const user = await User.findOne({where: {email: "yashika@gmail.com"}
-});
+    const user = await User.findOne({where: {email: email}
+    });
     if(user){
         console.log("Email Id already exists!");
         const error = new Error("Email already exists!");
         error.statusCode = 409;
         throw error;
     }
-    
     const hashed_password = await bcrypt.hash(password,10);
 
     const newUser = await User.create({name : name, email: email, mobile: mobile, password: hashed_password});

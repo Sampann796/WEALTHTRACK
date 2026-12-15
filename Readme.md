@@ -140,6 +140,7 @@ npm run dev
 - ✅ `/register`
 - ✅ `/login`
 - ✅ `/profile`
+- ✅ `/products`
 
 ### ERD 
 ![alt text](ERD.pgerd.png)
