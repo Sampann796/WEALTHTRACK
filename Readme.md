@@ -30,23 +30,24 @@ A full-stack web application designed to manager your digital wealth in one plac
 ```text
 WealthTrack/
 │
-├── frontend/             # Next.js application
+├── frontend/               # Next.js application
 │
-├── backend/              # Node.js backend
-│   ├── src/
-│   │   ├── config/       # Application configuration
-│   │   ├── controllers/  # Request and response handling
-│   │   ├── middleware/   # Authentication and request processing
-│   │   ├── models/       # Database models
-│   │   ├── routes/       # API endpoints
-│   │   ├── services/     # Business logic
-│   │   ├── utils/        # Reusable helper functions
-│   │   ├── app.js        # Express application setup
-│   │   └── server.js     # Server initialization
-│   │
-│   ├── .env              # Environment variables
-│   ├── .gitignore
-│   └── package.json
+├── backend/
+│ ├── src/
+│ │ ├── config/             # db config, env loading
+│ │ ├── models/             # Sequelize models + associations
+│ │ ├── migrations/         # table creation scripts
+│ │ ├── seeders/            # seed investment_products
+│ │ ├── routes/             # auth, investments, transactions...
+│ │ ├── controllers/        # read req, call service, send res
+│ │ ├── services/           # business logic + calculations
+│ │ ├── middlewares/        # auth (JWT), validate, errorHandler
+│ │ ├── validators/         # joi schemas
+│ │ ├── docs/               # swagger definitions
+│ │ └── app.js
+│ ├── tests/ # jest unit + api tests
+│ ├── .env.example
+│ └── package.json
 │
 ├── docs/                  # Project documentation
 │
