@@ -119,11 +119,25 @@ Install dependencies:
 
 ```bash
 npm install
-npm install cors express dotenv
-npm install nodemon
+```
+Create an `.env` file with:
+```bash
+PORT=5000
+
+DB_USER=<username>
+DB_HOST=<localhost>
+DB_NAME=WealthTrack
+DB_PASSWORD=<dbpassword>
+DB_PORT=5432
+
+JWT_SECRET=string
 ```
 
-Start the backend development server (after configuring the start script):
+```bash
+npx sequelize-cli db:migrate
+npx sequelize-cli db:seed:all
+```
+Start the backend development server:
 
 ```bash
 npm run dev
@@ -145,3 +159,48 @@ npm run dev
 
 ### ERD 
 ![alt text](ERD.pgerd.png)
+
+
+### Test
+
+#### `/register`
+```bash
+{
+    "name": "test",
+    "email" : "test@gmail.com",
+    "mobile": "1234567891",
+    "password": "testpassword"   
+}
+```
+Expected Output:
+```bash
+{"message":"User Registered!","user":{"id":4,"name":"test","email":"test@gmail.com","mobile":"1234567891","password":"$2b$...","updatedAt":"2026-12-15T07:13:34.828Z","createdAt":"2026-12-15T07:13:34.828Z"}}
+```
+
+#### `/login`
+```bash
+{
+    "email" : "test@gmail.com",
+    "password": "testpassword"   
+}
+```
+Expected Output:
+```bash
+{"message":"Logged IN!","user":{"id":4,"name":"test","email":"test@gmail.com","mobile":"1234567891"},"token":"eyt...","expiresIn":"1h"}
+```
+
+#### `/profile`
+Authorization : Token
+
+Expected Output:
+```bash
+{"message":"You are in Profile!!","user":{"id":4,"email":"test@gmail.com","iat":1797318863,"exp":1797322463}}
+```
+
+#### `product`
+
+Expected Output:
+```bash
+{"messages":"All products fetched!!","products":[{"id":1,"code":"MF","name":"Mutual Funds","description":"Professionally managed investment funds pooling money from multiple investors.","is_active":true,"createdAt":"2026-12-11T10:07:19.667Z","updatedAt":"2026-12-11T10:07:19.667Z"},{"id":2,"code":"STOCK","name":"Stocks / Equities"....}
+```
+
