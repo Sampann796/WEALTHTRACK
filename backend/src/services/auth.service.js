@@ -18,18 +18,30 @@ const registerUser = async (userData) => {
 
     const newUser = await User.create({name : name, email: email, mobile: mobile, password: hashed_password});
 
-    return newUser;
+    return {
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        mobile: newUser.mobile,
+        createdAt: newUser.createdAt,
+        updatedAt: newUser.updatedAt
+    };
 };
 
 const loginUser = async (email, password) => {
     const expiresIn = '1h';
     const user = await User.findOne({where: {email}});
-    // if (!user) {
-    //     throw new Error("User not found");
-    // }
+    if (!user) {
+        const error = new Error("Invalid email or password");
+        error.statusCode = 401;
+        throw error;
+    }
+
     const isPassword = await bcrypt.compare(password, user.password);
-    if(!isPassword) {
-        console.log("Invalid Password!");
+    if (!isPassword) {
+        const error = new Error("Invalid email or password");
+        error.statusCode = 401;
+        throw error;
     }
     
     const token = jwt.sign({

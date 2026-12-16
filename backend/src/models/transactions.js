@@ -35,7 +35,7 @@ const transactions = sequelize.define('transactions', {
         allowNull: true
     }},
 {
-    timestamp:true
+    timestamps: true
 });
 
 module.exports = transactions;
