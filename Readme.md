@@ -203,4 +203,3 @@ Expected Output:
 ```bash
 {"messages":"All products fetched!!","products":[{"id":1,"code":"MF","name":"Mutual Funds","description":"Professionally managed investment funds pooling money from multiple investors.","is_active":true,"createdAt":"2026-12-11T10:07:19.667Z","updatedAt":"2026-12-11T10:07:19.667Z"},{"id":2,"code":"STOCK","name":"Stocks / Equities"....}
 ```
-
