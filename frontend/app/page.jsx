@@ -1,104 +1,101 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Activity, ArrowDownLeft, ArrowUpRight, BadgeCheck, Bell, BriefcaseBusiness, CalendarDays, Check, CircleHelp, Compass, Eye, EyeOff, Fingerprint, Gauge, Landmark, LoaderCircle, LockKeyhole, LogOut, Menu, Plus, Search, ShieldCheck, Sparkles, WalletCards, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { LoaderCircle } from "lucide-react";
+import LoginPanel from "../components/auth/LoginPanel";
+import AppView from "../components/workspace/AppView";
 import { api } from "../lib/api";
 
-const nav = [
-  { label: "Overview", icon: Gauge },
-  { label: "Investments", icon: BriefcaseBusiness },
-  { label: "Products", icon: Compass },
-  { label: "Profile", icon: Fingerprint },
-];
-const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
-
-function Wordmark() { return <div className="flex items-center gap-3"><div className="grid h-9 w-9 place-items-center rounded-xl bg-rose text-white"><Activity size={18} strokeWidth={2.6}/></div><div><div className="display text-[19px] font-semibold leading-none tracking-[-.03em] text-white">wealthtrack</div><div className="mt-1 text-[9px] font-semibold uppercase tracking-[.2em] text-white/45">Private wealth</div></div></div>; }
-
-function Sidebar({ current, setCurrent, user, onSignOut, onAdd, mobileOpen, setMobileOpen }) {
-  return <>
-    {mobileOpen && <button aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-30 bg-deepteal/50 lg:hidden"/>}
-    <aside className={`fixed inset-y-0 left-0 z-40 flex w-[252px] flex-col bg-deepteal px-5 py-6 text-white transition-transform lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
-      <div className="flex items-center justify-between"><Wordmark/><button className="lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Close"><X size={18}/></button></div>
-      <div className="mt-11 px-3 text-[9px] font-bold uppercase tracking-[.2em] text-white/35">Workspace</div>
-      <nav className="mt-3 space-y-1">{nav.map(({ label, icon: Icon }) => <button key={label} onClick={() => { setCurrent(label); setMobileOpen(false); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[12px] font-semibold transition ${current === label ? "bg-white/10 text-white shadow-inner" : "text-white/55 hover:bg-white/5 hover:text-white"}`}><Icon size={17} strokeWidth={1.8}/>{label}{label === "Investments" && <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[9px] text-white/60">Track</span>}</button>)}</nav>
-      <div className="mt-9 px-3 text-[9px] font-bold uppercase tracking-[.2em] text-white/35">Your account</div>
-      <div className="mt-3 rounded-xl border border-white/10 bg-white/[.04] p-3"><div className="flex items-center gap-3"><div className="grid h-8 w-8 place-items-center rounded-full bg-teal text-[11px] font-bold">{user?.name?.[0]?.toUpperCase() || "W"}</div><div className="min-w-0"><div className="truncate text-[11px] font-semibold">{user?.name || "Welcome"}</div><div className="truncate text-[9px] text-white/45">{user?.email || "Your personal space"}</div></div></div><div className="mt-3 flex items-center gap-2 border-t border-white/10 pt-3 text-[9px] text-white/45"><ShieldCheck size={13} className="text-rose"/> Secure, private workspace</div></div>
-      <div className="mt-auto"><div className="rounded-2xl border border-white/10 bg-gradient-to-br from-slateblue to-deepteal p-4"><div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-rose"><Sparkles size={16}/></div><div className="mt-3 text-[11px] font-semibold">A clearer view of wealth.</div><p className="mt-1 text-[9px] leading-4 text-white/55">Your investments, thoughtfully gathered in one place.</p></div><button onClick={onSignOut} className="mt-4 flex w-full items-center gap-3 px-3 py-3 text-[11px] font-semibold text-white/45 transition hover:text-white"><LogOut size={16}/>Sign out</button><div className="px-3 text-[9px] text-white/25">WEALTHTRACK · 2026</div></div>
-    </aside>
-  </>;
-}
-
-function Header({ current, user, onAdd, setMobileOpen }) {
-  return <header className="flex h-[72px] items-center justify-between border-b border-slateblue/10 bg-white/80 px-5 backdrop-blur md:px-9"><div className="flex items-center gap-3"><button className="text-slateblue lg:hidden" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={20}/></button><div><div className="text-[9px] font-semibold uppercase tracking-[.18em] text-slateblue/45">Your workspace <span className="px-1">/</span> <span className="text-teal">{current}</span></div><div className="display mt-0.5 text-[18px] font-medium text-slateblue">Good day{user?.name ? `, ${user.name.split(" ")[0]}` : ""} <span className="text-rose">.</span></div></div></div><div className="flex items-center gap-2 md:gap-3"><button className="hidden h-9 w-9 place-items-center rounded-full border border-slateblue/10 text-slateblue/55 transition hover:bg-paper sm:grid" aria-label="Search"><Search size={15}/></button><button className="relative grid h-9 w-9 place-items-center rounded-full border border-slateblue/10 text-slateblue/55 transition hover:bg-paper" aria-label="Notifications"><Bell size={15}/><span className="absolute right-[8px] top-[7px] h-1.5 w-1.5 rounded-full bg-rose ring-2 ring-white"/></button><button onClick={onAdd} className="flex h-9 items-center gap-2 rounded-lg bg-deepteal px-3 text-[10px] font-semibold text-white shadow-sm transition hover:bg-slateblue"><Plus size={14}/> <span className="hidden sm:inline">Add investment</span><span className="sm:hidden">Add</span></button></div></header>;
-}
-
-function MetricCard({ label, value, detail, icon: Icon, tone = "teal", locked = false }) {
-  return <div className="relative overflow-hidden rounded-2xl border border-slateblue/[.08] bg-white p-5 shadow-soft"><div className="flex items-start justify-between"><div className="text-[10px] font-semibold uppercase tracking-[.14em] text-slateblue/45">{label}</div><div className={`grid h-8 w-8 place-items-center rounded-lg ${tone === "rose" ? "bg-rose/10 text-rose" : tone === "slate" ? "bg-slateblue/10 text-slateblue" : "bg-teal/10 text-teal"}`}><Icon size={15}/></div></div><div className="display mt-5 text-[24px] font-medium tracking-[-.03em] text-slateblue">{value}</div><div className="mt-1 flex items-center gap-1.5 text-[9px] text-slateblue/45">{locked ? <LockKeyhole size={11}/> : <span className="h-1.5 w-1.5 rounded-full bg-teal"/>}{detail}</div></div>;
-}
-
-function EmptyPortfolio({ onAdd, authenticated }) {
-  return <div className="grid-paper relative overflow-hidden rounded-2xl border border-slateblue/10 bg-white px-6 py-8 md:px-10 md:py-10"><div className="pointer-events-none absolute -right-8 -top-14 h-52 w-52 rounded-full bg-rose/10 blur-3xl"/><div className="relative flex flex-col items-start justify-between gap-8 md:flex-row md:items-center"><div className="max-w-[450px]"><div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[.18em] text-teal"><span className="h-px w-5 bg-rose"/>Your next chapter</div><h2 className="display mt-3 text-[26px] font-medium leading-tight tracking-[-.025em] text-slateblue md:text-[31px]">Your wealth story starts here.</h2><p className="mt-2 max-w-[390px] text-[11px] leading-5 text-slateblue/55">Add your first investment to begin building a more complete picture of your financial life.</p><button onClick={onAdd} disabled={!authenticated} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-deepteal px-4 py-2.5 text-[10px] font-semibold text-white transition hover:bg-slateblue disabled:cursor-not-allowed disabled:opacity-50"><Plus size={14}/> Add your first investment <ArrowUpRight size={13}/></button></div><div className="flex w-full items-center justify-center gap-3 md:w-auto md:pr-4"><div className="grid h-20 w-20 place-items-center rounded-full border border-teal/15 bg-white shadow-soft"><div className="grid h-12 w-12 place-items-center rounded-full bg-teal/10 text-teal"><Landmark size={21}/></div></div><div className="space-y-2"><div className="h-2 w-20 rounded-full bg-slateblue/10"/><div className="h-2 w-14 rounded-full bg-rose/40"/><div className="h-2 w-24 rounded-full bg-teal/20"/></div></div></div></div>;
-}
-
-function LoginPanel({ onAuth, busy, error, setError }) {
-  const [mode, setMode] = useState("login");
-  const [form, setForm] = useState({ name: "", email: "", mobile: "", password: "" });
-  const [showPassword, setShowPassword] = useState(false);
-  const update = e => setForm({ ...form, [e.target.name]: e.target.value });
-  function submit(e) { e.preventDefault(); setError(""); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return setError("Enter a valid email address."); if (form.password.length < 8) return setError("Password must be at least 8 characters."); if (mode === "register" && !/^[a-z\d]{3,30}$/i.test(form.name.trim())) return setError("Name must be 3–30 letters or numbers (the current API does not accept spaces)."); if (mode === "register" && !/^\d{10}$/.test(form.mobile)) return setError("Enter a 10-digit mobile number."); onAuth(mode, form); }
-  return <div className="mx-auto grid min-h-screen max-w-[1120px] items-center gap-12 px-5 py-12 lg:grid-cols-[1fr_400px] lg:px-12"><div><div className="inline-flex rounded-full border border-teal/15 bg-teal/5 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.17em] text-teal"><span className="mr-2 h-1.5 w-1.5 self-center rounded-full bg-rose"/>A thoughtful home for your wealth</div><h1 className="display mt-6 max-w-[550px] text-[42px] font-medium leading-[1.08] tracking-[-.035em] text-slateblue md:text-[54px]">Make space for a <span className="text-teal">clearer</span> financial picture.</h1><p className="mt-5 max-w-[460px] text-[13px] leading-6 text-slateblue/60">Bring your investments into focus. Start with a secure account, then add the products you want to track.</p><div className="mt-9 flex flex-wrap gap-4 text-[10px] font-semibold text-slateblue/60"><span className="flex items-center gap-2"><Fingerprint size={15} className="text-teal"/>Private by design</span><span className="flex items-center gap-2"><BadgeCheck size={15} className="text-teal"/>Your data, your view</span></div></div>
-    <div className="rounded-2xl border border-slateblue/10 bg-white p-6 shadow-soft md:p-8"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-deepteal text-rose"><WalletCards size={19}/></div><div><div className="display text-[20px] font-semibold text-slateblue">{mode === "login" ? "Welcome back" : "Create your account"}</div><div className="mt-0.5 text-[10px] text-slateblue/45">{mode === "login" ? "Sign in to your private workspace" : "A few details to get you started"}</div></div></div><form onSubmit={submit} className="mt-6 space-y-3.5">{mode === "register" && <><Field label="Full name" name="name" value={form.name} onChange={update} placeholder="Your name" autoComplete="name"/><Field label="Mobile number" name="mobile" value={form.mobile} onChange={update} placeholder="10-digit mobile number" inputMode="numeric"/></>}<Field label="Email address" name="email" type="email" value={form.email} onChange={update} placeholder="you@example.com" autoComplete="email"/><div><label className="mb-1.5 block text-[9px] font-bold uppercase tracking-[.12em] text-slateblue/55">Password</label><div className="relative"><input required minLength={8} name="password" type={showPassword ? "text" : "password"} value={form.password} onChange={update} autoComplete={mode === "login" ? "current-password" : "new-password"} placeholder="At least 8 characters" className="h-10 w-full rounded-lg border border-slateblue/10 bg-paper/60 px-3 pr-10 text-[11px] outline-none transition placeholder:text-slateblue/30 focus:border-teal/50 focus:bg-white"/><button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slateblue/40" aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={15}/> : <Eye size={15}/>}</button></div></div>{error && <div role="alert" className="rounded-lg border border-rose/20 bg-rose/5 px-3 py-2 text-[10px] leading-4 text-burgundy">{error}</div>}<button disabled={busy} className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-deepteal text-[11px] font-semibold text-white transition hover:bg-slateblue disabled:opacity-60">{busy ? <LoaderCircle size={15} className="animate-spin"/> : <>{mode === "login" ? "Sign in securely" : "Create account"}<ArrowUpRight size={14}/></>}</button></form><div className="mt-5 text-center text-[10px] text-slateblue/50">{mode === "login" ? "New to WealthTrack?" : "Already have an account?"}<button onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(""); }} className="ml-1.5 font-bold text-teal hover:text-deepteal">{mode === "login" ? "Create an account" : "Sign in"}</button></div><div className="mt-6 flex items-center justify-center gap-1.5 border-t border-slateblue/8 pt-4 text-[9px] text-slateblue/35"><LockKeyhole size={11}/>Encrypted connection to your WealthTrack account</div></div>
-  </div>;
-}
-
-function Field({ label, ...props }) { return <div><label className="mb-1.5 block text-[9px] font-bold uppercase tracking-[.12em] text-slateblue/55" htmlFor={props.name}>{label}</label><input id={props.name} required {...props} className="h-10 w-full rounded-lg border border-slateblue/10 bg-paper/60 px-3 text-[11px] outline-none transition placeholder:text-slateblue/30 focus:border-teal/50 focus:bg-white"/></div>; }
-
-function InvestmentModal({ products, token, onClose, onCreated, notify }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [form, setForm] = useState({ product_id: "", investment_name: "", invested_amount: "", current_value: "", investment_date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), maturity_date: "", notes: "" });
-  const update = e => setForm({ ...form, [e.target.name]: e.target.value });
-  async function submit(e) { e.preventDefault(); setError(""); if (!form.product_id) return setError("Choose an investment product."); if (Number(form.invested_amount) < 0 || Number(form.current_value) < 0) return setError("Amounts must be zero or more."); if (form.maturity_date <= form.investment_date) return setError("Maturity date must be after the investment date."); setBusy(true); try { await api("/investments", { token, method: "POST", body: JSON.stringify({ ...form, product_id: Number(form.product_id), invested_amount: Number(form.invested_amount), current_value: Number(form.current_value), details: {} }) }); onCreated(); notify("Investment added successfully."); onClose(); } catch (e) { setError(e.message); } finally { setBusy(false); } }
-  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-deepteal/55 p-4 backdrop-blur-sm" onMouseDown={e => e.target === e.currentTarget && onClose()}><div role="dialog" aria-modal="true" aria-labelledby="add-title" className="thin-scroll max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-2xl border border-white/30 bg-white p-6 shadow-2xl md:p-8"><div className="flex items-start justify-between"><div><div className="text-[9px] font-bold uppercase tracking-[.16em] text-teal">Portfolio entry</div><h2 id="add-title" className="display mt-1 text-[25px] font-medium text-slateblue">Add an investment</h2><p className="mt-1 text-[10px] text-slateblue/50">Record an investment to your account.</p></div><button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full bg-paper text-slateblue/50 hover:text-slateblue" aria-label="Close"><X size={16}/></button></div><form onSubmit={submit} className="mt-6 grid gap-4 sm:grid-cols-2"><div className="sm:col-span-2"><label className="mb-1.5 block text-[9px] font-bold uppercase tracking-[.12em] text-slateblue/55">Investment product</label><select required name="product_id" value={form.product_id} onChange={update} className="h-10 w-full rounded-lg border border-slateblue/10 bg-white px-3 text-[11px] outline-none focus:border-teal/50"><option value="">Choose a product</option>{products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>{products.length === 0 && <p className="mt-1 text-[9px] text-burgundy">Products could not be loaded. Close and retry once the API is available.</p>}</div><Field label="Investment name" name="investment_name" value={form.investment_name} onChange={update} placeholder="e.g. Index fund"/><Field label="Invested amount (₹)" name="invested_amount" type="number" min="0" step="0.01" value={form.invested_amount} onChange={update} placeholder="0.00"/><Field label="Current value (₹)" name="current_value" type="number" min="0" step="0.01" value={form.current_value} onChange={update} placeholder="0.00"/><Field label="Investment date" name="investment_date" type="date" value={form.investment_date} onChange={update}/><Field label="Maturity date" name="maturity_date" type="date" value={form.maturity_date} onChange={update}/><div><label className="mb-1.5 block text-[9px] font-bold uppercase tracking-[.12em] text-slateblue/55">Notes <span className="font-normal normal-case tracking-normal">(optional)</span></label><input name="notes" maxLength={500} value={form.notes} onChange={update} placeholder="Add a note" className="h-10 w-full rounded-lg border border-slateblue/10 bg-white px-3 text-[11px] outline-none focus:border-teal/50"/></div>{error && <div role="alert" className="rounded-lg bg-rose/10 px-3 py-2 text-[10px] text-burgundy sm:col-span-2">{error}</div>}<div className="mt-1 flex justify-end gap-2 sm:col-span-2"><button type="button" onClick={onClose} className="rounded-lg border border-slateblue/10 px-4 py-2 text-[10px] font-semibold text-slateblue/60 hover:bg-paper">Cancel</button><button disabled={busy || !products.length} className="flex items-center gap-2 rounded-lg bg-deepteal px-4 py-2 text-[10px] font-semibold text-white hover:bg-slateblue disabled:opacity-50">{busy && <LoaderCircle size={13} className="animate-spin"/>}Save investment <ArrowUpRight size={13}/></button></div></form></div></div>;
-}
-
-function ProductSection({ products, loading, error, onRetry }) {
-  return <div className="rounded-2xl border border-slateblue/[.08] bg-white shadow-soft"><div className="flex items-center justify-between border-b border-slateblue/[.07] px-5 py-4"><div><h3 className="display text-[16px] font-medium text-slateblue">Investment universe</h3><p className="mt-0.5 text-[9px] text-slateblue/45">Products available in your account</p></div><div className="grid h-8 w-8 place-items-center rounded-lg bg-teal/10 text-teal"><Compass size={15}/></div></div>{loading ? <div className="space-y-3 p-5"><div className="h-10 animate-pulse rounded-lg bg-paper"/><div className="h-10 animate-pulse rounded-lg bg-paper"/><div className="h-10 animate-pulse rounded-lg bg-paper"/></div> : error ? <div className="px-5 py-7 text-center"><p className="text-[10px] text-burgundy">{error}</p><button onClick={onRetry} className="mt-2 text-[10px] font-bold text-teal">Try again</button></div> : products.length === 0 ? <div className="px-5 py-8 text-center text-[10px] text-slateblue/45">No products are available yet.</div> : <ul className="divide-y divide-slateblue/[.06]">{products.map((p, i) => <li key={p.id} className="flex items-center gap-3 px-5 py-3.5"><div className={`grid h-8 w-8 place-items-center rounded-lg ${i % 2 ? "bg-rose/10 text-rose" : "bg-teal/10 text-teal"}`}><Landmark size={14}/></div><div className="min-w-0 flex-1"><div className="text-[10px] font-semibold text-slateblue">{p.name}</div><div className="mt-0.5 truncate text-[9px] text-slateblue/45">{p.description || p.code}</div></div><span className={`rounded-full px-2 py-1 text-[8px] font-bold ${p.is_active ? "bg-teal/10 text-teal" : "bg-slateblue/8 text-slateblue/40"}`}>{p.is_active ? "Available" : "Paused"}</span></li>)}</ul>}</div>;
-}
-
-function AppView({ user, token, onSignOut }) {
-  const [current, setCurrent] = useState("Overview");
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [products, setProducts] = useState([]);
-  const [productsLoading, setProductsLoading] = useState(true);
-  const [productsError, setProductsError] = useState("");
-  const [showModal, setShowModal] = useState(false);
-  const [toast, setToast] = useState("");
-  const [profileName, setProfileName] = useState(user?.name || "");
-  const [profileMessage, setProfileMessage] = useState("");
-  async function loadProducts() { setProductsLoading(true); setProductsError(""); try { const data = await api("/products"); setProducts(data?.products || []); } catch (e) { setProductsError(e.message); } finally { setProductsLoading(false); } }
-  useEffect(() => { loadProducts(); }, []);
-  useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(""), 3500); return () => clearTimeout(id); }, [toast]);
-  const activeProducts = useMemo(() => products.filter(p => p.is_active !== false), [products]);
-  async function saveProfile() { try { const data = await api("/profile", { token }); setProfileName(data?.user?.name || user?.name || ""); setProfileMessage("Profile verified with your account."); } catch (e) { setProfileMessage(e.message); } }
-  return <div className="min-h-screen"><Sidebar current={current} setCurrent={setCurrent} user={user} onSignOut={onSignOut} onAdd={() => setShowModal(true)} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}/><div className="min-h-screen lg:pl-[252px]"><Header current={current} user={user} onAdd={() => setShowModal(true)} setMobileOpen={setMobileOpen}/><main className="mx-auto max-w-[1320px] px-5 py-7 md:px-9 md:py-9">
-    {current === "Overview" && <><div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[.17em] text-teal"><span className="h-1.5 w-1.5 rounded-full bg-rose"/>Overview</div><h1 className="display mt-1 text-[27px] font-medium tracking-[-.03em] text-slateblue md:text-[32px]">Your financial canvas</h1><p className="mt-1 text-[10px] text-slateblue/50">A considered view of what you’re building.</p></div><div className="flex items-center gap-1.5 rounded-lg border border-slateblue/10 bg-white px-3 py-2 text-[9px] font-semibold text-slateblue/50"><CalendarDays size={13} className="text-teal"/>As of today</div></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><MetricCard label="Portfolio value" value="—" detail="Awaiting portfolio read API" icon={WalletCards} tone="teal" locked/><MetricCard label="Total invested" value="—" detail="Awaiting portfolio read API" icon={ArrowDownLeft} tone="slate" locked/><MetricCard label="Returns" value="—" detail="Available when holdings can load" icon={ArrowUpRight} tone="rose" locked/><MetricCard label="Products available" value={productsLoading ? "…" : activeProducts.length} detail="From your WealthTrack catalogue" icon={Activity}/></div><div className="mt-5"><EmptyPortfolio onAdd={() => setShowModal(true)} authenticated={!!token}/></div><div className="mt-5 grid gap-5 xl:grid-cols-[1.35fr_.8fr]"><div className="rounded-2xl border border-slateblue/[.08] bg-white p-5 shadow-soft"><div className="flex items-start justify-between"><div><h3 className="display text-[16px] font-medium text-slateblue">Portfolio performance</h3><p className="mt-0.5 text-[9px] text-slateblue/45">Your value over time</p></div><div className="grid h-8 w-8 place-items-center rounded-lg bg-rose/10 text-rose"><Activity size={15}/></div></div><div className="mt-5 grid h-[175px] place-items-center rounded-xl border border-dashed border-slateblue/15 bg-paper/50 px-5 text-center"><div><div className="mx-auto grid h-9 w-9 place-items-center rounded-full bg-white text-slateblue/35 shadow-sm"><Activity size={16}/></div><div className="mt-2 text-[10px] font-semibold text-slateblue/60">Your chart will take shape here</div><p className="mt-1 max-w-[250px] text-[9px] leading-4 text-slateblue/40">Performance data will appear when the API can return your holdings.</p></div></div><div className="mt-3 flex items-center justify-between text-[8px] text-slateblue/35"><span>1M</span><span>3M</span><span>6M</span><span>1Y</span><span>ALL</span></div></div><ProductSection products={products} loading={productsLoading} error={productsError} onRetry={loadProducts}/></div></>}
-    {current === "Investments" && <><div className="mb-6 flex items-end justify-between gap-4"><div><div className="text-[9px] font-bold uppercase tracking-[.17em] text-teal">Your portfolio</div><h1 className="display mt-1 text-[28px] font-medium text-slateblue">Investments</h1><p className="mt-1 text-[10px] text-slateblue/50">Add an investment and keep your portfolio record up to date.</p></div><button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-deepteal px-3 py-2.5 text-[10px] font-semibold text-white"><Plus size={14}/>Add investment</button></div><EmptyPortfolio onAdd={() => setShowModal(true)} authenticated/><div className="mt-4 flex items-start gap-3 rounded-xl border border-rose/20 bg-white p-4"><div className="mt-0.5 text-rose"><CircleHelp size={15}/></div><p className="text-[10px] leading-5 text-slateblue/60">The current backend can save investments but does not yet provide an endpoint to list them. Once a read endpoint is available, this page can show your saved holdings and history.</p></div></>}
-    {current === "Products" && <><div className="mb-6"><div className="text-[9px] font-bold uppercase tracking-[.17em] text-teal">Explore</div><h1 className="display mt-1 text-[28px] font-medium text-slateblue">Investment products</h1><p className="mt-1 text-[10px] text-slateblue/50">The catalogue available through your WealthTrack API.</p></div><ProductSection products={products} loading={productsLoading} error={productsError} onRetry={loadProducts}/></>}
-    {current === "Profile" && <><div className="mb-6"><div className="text-[9px] font-bold uppercase tracking-[.17em] text-teal">Account</div><h1 className="display mt-1 text-[28px] font-medium text-slateblue">Your profile</h1><p className="mt-1 text-[10px] text-slateblue/50">Your account identity from the secure profile endpoint.</p></div><div className="max-w-[560px] rounded-2xl border border-slateblue/[.08] bg-white p-6 shadow-soft"><div className="grid h-12 w-12 place-items-center rounded-full bg-teal/10 text-[15px] font-bold text-teal">{profileName?.[0]?.toUpperCase() || "W"}</div><div className="mt-4 text-[9px] font-bold uppercase tracking-[.15em] text-slateblue/45">Account holder</div><div className="display mt-1 text-[22px] font-medium text-slateblue">{profileName || "Loading profile…"}</div><div className="mt-1 text-[11px] text-slateblue/55">{user?.email}</div><div className="mt-5 flex items-center gap-2 rounded-lg bg-teal/5 px-3 py-2.5 text-[9px] text-teal"><ShieldCheck size={14}/>Authenticated with a secure session token</div><button onClick={saveProfile} className="mt-5 rounded-lg border border-slateblue/10 px-4 py-2 text-[10px] font-semibold text-slateblue hover:bg-paper">Refresh profile</button>{profileMessage && <p className="mt-3 text-[10px] text-teal">{profileMessage}</p>}</div></>}
-    <footer className="mt-8 flex items-center justify-between border-t border-slateblue/10 pt-4 text-[9px] text-slateblue/35"><span>Thoughtfully built for your financial life</span><span className="flex items-center gap-1.5"><LockKeyhole size={10}/>Protected workspace</span></footer>
-    </main></div>{showModal && <InvestmentModal products={activeProducts} token={token} onClose={() => setShowModal(false)} onCreated={() => {}} notify={setToast}/ >}{toast && <div role="status" className="fixed bottom-5 right-5 z-[60] flex items-center gap-2 rounded-xl bg-deepteal px-4 py-3 text-[10px] font-semibold text-white shadow-xl"><span className="grid h-5 w-5 place-items-center rounded-full bg-teal"><Check size={12}/></span>{toast}</div>}</div>;
-}
-
+/**
+ * Home — Root entry component for WealthTrack.
+ * Restores the user's session from localStorage, handles login/registration/sign-out,
+ * and gates access between LoginPanel (unauthenticated) and AppView (authenticated).
+ */
 export default function Home() {
   const [session, setSession] = useState(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => { try { const token = localStorage.getItem("wealthtrack_token"); const user = JSON.parse(localStorage.getItem("wealthtrack_user") || "null"); if (token) setSession({ token, user }); } catch {} setReady(true); }, []);
-  async function authenticate(mode, form) { setBusy(true); setError(""); try { if (mode === "register") await api("/register", { method: "POST", body: JSON.stringify({ name: form.name.trim(), email: form.email.trim(), mobile: form.mobile, password: form.password }) }); const data = await api("/login", { method: "POST", body: JSON.stringify({ email: form.email.trim(), password: form.password }) }); if (!data?.token) throw new Error("The API response did not include a login token."); localStorage.setItem("wealthtrack_token", data.token); localStorage.setItem("wealthtrack_user", JSON.stringify(data.user || null)); setSession({ token: data.token, user: data.user || null }); } catch (e) { setError(e.message); } finally { setBusy(false); } }
-  function signOut() { localStorage.removeItem("wealthtrack_token"); localStorage.removeItem("wealthtrack_user"); setSession(null); }
-  if (!ready) return <div className="grid min-h-screen place-items-center"><LoaderCircle size={22} className="animate-spin text-teal"/></div>;
-  if (!session) return <LoginPanel onAuth={authenticate} busy={busy} error={error} setError={setError}/>;
-  return <AppView user={session.user} token={session.token} onSignOut={signOut}/>;
+
+  useEffect(() => {
+    try {
+      const token = localStorage.getItem("wealthtrack_token");
+      const user = JSON.parse(
+        localStorage.getItem("wealthtrack_user") || "null"
+      );
+      if (token) setSession({ token, user });
+    } catch {}
+    setReady(true);
+  }, []);
+
+  async function authenticate(mode, form) {
+    setBusy(true);
+    setError("");
+    try {
+      if (mode === "register") {
+        await api("/register", {
+          method: "POST",
+          body: JSON.stringify({
+            name: form.name.trim(),
+            email: form.email.trim(),
+            mobile: form.mobile,
+            password: form.password,
+          }),
+        });
+      }
+
+      const data = await api("/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: form.email.trim(),
+          password: form.password,
+        }),
+      });
+
+      if (!data?.token) {
+        throw new Error("The API response did not include a login token.");
+      }
+
+      localStorage.setItem("wealthtrack_token", data.token);
+      localStorage.setItem("wealthtrack_user", JSON.stringify(data.user || null));
+      setSession({ token: data.token, user: data.user || null });
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function signOut() {
+    localStorage.removeItem("wealthtrack_token");
+    localStorage.removeItem("wealthtrack_user");
+    setSession(null);
+  }
+
+  if (!ready) {
+    return (
+      <div className="grid min-h-screen place-items-center">
+        <LoaderCircle size={22} className="animate-spin text-teal" />
+      </div>
+    );
+  }
+
+  if (!session) {
+    return (
+      <LoginPanel
+        onAuth={authenticate}
+        busy={busy}
+        error={error}
+        setError={setError}
+      />
+    );
+  }
+
+  return (
+    <AppView
+      user={session.user}
+      token={session.token}
+      onSignOut={signOut}
+    />
+  );
 }

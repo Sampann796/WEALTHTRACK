@@ -7,7 +7,7 @@ const transactions = sequelize.define('transactions', {
         primaryKey: true,
         autoIncrement: true
     },
-     userId: {
+    userId: {
         type: DataTypes.INTEGER,
         allowNull: false
     },
