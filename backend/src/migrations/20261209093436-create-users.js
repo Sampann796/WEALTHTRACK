@@ -2,52 +2,44 @@
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up (queryInterface, Sequelize) {
-    /**
-     * Add altering commands here.
-     *
-     * Example:
-     * await queryInterface.createTable('users', { id: Sequelize.INTEGER });
-      */
+  async up(queryInterface, Sequelize) {
     await queryInterface.createTable('users', {
-      id:{
-          type: Sequelize.INTEGER,
-          primaryKey: true,
-          autoIncrement: true
-        },
-      name:{
-            type: Sequelize.STRING,
-            allowNull: false
-          },
-      email:{
-            type:Sequelize.STRING,
-            unique: true,
-            allowNull: false,
-            validate:{
-            isEmail:true
-            }
-          },
-      mobile:{
-            type:Sequelize.STRING(10),
-            allowNull: false
-          },
-      password:{
-              type:Sequelize.STRING,
-              allowNull:false
-          }},
-          {
-          timestamps: true
-          }
-      );
+      id: {
+        type: Sequelize.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+      },
+      name: {
+        type: Sequelize.STRING,
+        allowNull: false,
+      },
+      email: {
+        type: Sequelize.STRING,
+        unique: true,
+        allowNull: false,
+      },
+      mobile: {
+        type: Sequelize.STRING(10),
+        allowNull: false,
+      },
+      password: {
+        type: Sequelize.STRING,
+        allowNull: false,
+      },
+      createdAt: {
+        type: Sequelize.DATE,
+        allowNull: false,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
+      },
+      updatedAt: {
+        type: Sequelize.DATE,
+        allowNull: false,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
+      },
+    });
   },
 
-  async down (queryInterface, Sequelize) {
-    /**
-     * Add reverting commands here.
-     *
-     * Example:
-     * await queryInterface.dropTable('users');
-     */
-    await queryInterface.dropTable('users'); 
-  }
+  async down(queryInterface, Sequelize) {
+    await queryInterface.dropTable('users');
+  },
 };
