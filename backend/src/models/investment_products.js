@@ -25,7 +25,7 @@ const investment_products = sequelize.define('investment_products',{
     },
     is_active:{
         type:DataTypes.BOOLEAN,
-        default:true
+        defaultValue:true
     }
 });
 
