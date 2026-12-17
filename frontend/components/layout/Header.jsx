@@ -8,7 +8,7 @@ import { Bell, Menu, Plus, Search } from "lucide-react";
  */
 export default function Header({ current, user, onAdd, setMobileOpen }) {
   return (
-    <header className="flex h-[72px] items-center justify-between border-b border-slateblue/10 bg-white/80 px-5 backdrop-blur md:px-9">
+    <header className="flex h-16 items-center justify-between border-b border-[#E8ECEB] bg-white/90 px-5 backdrop-blur md:px-9">
       <div className="flex items-center gap-3">
         <button
           className="text-slateblue lg:hidden"
@@ -48,7 +48,7 @@ export default function Header({ current, user, onAdd, setMobileOpen }) {
 
         <button
           onClick={onAdd}
-          className="flex h-9 items-center gap-2 rounded-lg bg-deepteal px-3 text-[10px] font-semibold text-white shadow-sm transition hover:bg-slateblue"
+          className="flex h-9 items-center gap-2 rounded-lg bg-teal px-3.5 text-[11px] font-semibold text-white shadow-sm transition hover:bg-deepteal"
         >
           <Plus size={14} />{" "}
           <span className="hidden sm:inline">Add investment</span>

@@ -37,6 +37,11 @@ export default function ProfileTab({
       value: formatCreatedAt(profile?.createdAt),
       icon: CalendarClock,
     },
+    {
+      label: "Account Last Updated At",
+      value: formatCreatedAt(profile?.UpdatedAt),
+      icon: CalendarClock,
+    },
   ];
 
   return (

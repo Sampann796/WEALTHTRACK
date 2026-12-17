@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, LockKeyhole } from "lucide-react";
 import { api } from "../../lib/api";
+import { summarizePortfolio } from "../../lib/portfolio";
 import Header from "../layout/Header";
 import Sidebar from "../layout/Sidebar";
 import InvestmentModal from "../investments/InvestmentModal";
 import InvestmentsTab from "./InvestmentsTab";
 import OverviewTab from "./OverviewTab";
+import PortfolioTab from "./PortfolioTab";
 import ProductsTab from "./ProductsTab";
 import ProfileTab from "./ProfileTab";
 
@@ -60,6 +62,11 @@ export default function AppView({ user, token, onSignOut }) {
     [products]
   );
 
+  const portfolioSummary = useMemo(
+    () => summarizePortfolio(investments),
+    [investments]
+  );
+
   async function refreshProfile(showSuccessMessage = false) {
     if (!token) return;
     setProfileLoading(true);
@@ -85,7 +92,7 @@ export default function AppView({ user, token, onSignOut }) {
     setInvestmentsLoading(true);
     setInvestmentsError("");
     try {
-      const res = await api("/investments", { token });
+      const res = await api("/investments?limit=100", { token });
       const list = Array.isArray(res?.data) ? res.data : res?.data?.investments || [];
       setInvestments(list);
     } catch (e) {
@@ -125,11 +132,10 @@ export default function AppView({ user, token, onSignOut }) {
               products={products}
               productsLoading={productsLoading}
               productsError={productsError}
-              activeProductsCount={activeProducts.length}
-              investments={investments}
+              summary={portfolioSummary}
               investmentsLoading={investmentsLoading}
-              authenticated={!!token}
               onAdd={() => setShowModal(true)}
+              onNavigate={setCurrent}
               onRetryProducts={loadProducts}
             />
           )}
@@ -137,6 +143,17 @@ export default function AppView({ user, token, onSignOut }) {
           {current === "Investments" && (
             <InvestmentsTab
               investments={investments}
+              products={activeProducts}
+              loading={investmentsLoading}
+              error={investmentsError}
+              onRetry={loadInvestments}
+              onAdd={() => setShowModal(true)}
+            />
+          )}
+
+          {current === "Portfolio" && (
+            <PortfolioTab
+              summary={portfolioSummary}
               loading={investmentsLoading}
               error={investmentsError}
               onRetry={loadInvestments}

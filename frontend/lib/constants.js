@@ -3,6 +3,7 @@ import {
   Compass,
   Fingerprint,
   Gauge,
+  PieChart,
 } from "lucide-react";
 
 /**
@@ -12,6 +13,7 @@ import {
 export const NAV_ITEMS = [
   { label: "Overview", icon: Gauge },
   { label: "Investments", icon: BriefcaseBusiness },
+  { label: "Portfolio", icon: PieChart },
   { label: "Products", icon: Compass },
   { label: "Profile", icon: Fingerprint },
 ];

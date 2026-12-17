@@ -32,7 +32,16 @@ export default function InvestmentModal({
     notes: "",
   });
 
+  const [details, setDetails] = useState({});
+
+  const selectedProduct = products.find(
+    (p) => String(p.id) === String(form.product_id)
+  );
+  const productCode = selectedProduct?.code || "";
+
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const updateDetail = (key, value) =>
+    setDetails((prev) => ({ ...prev, [key]: value }));
 
   async function submit(e) {
     e.preventDefault();
@@ -57,7 +66,7 @@ export default function InvestmentModal({
           product_id: Number(form.product_id),
           invested_amount: Number(form.invested_amount),
           current_value: Number(form.current_value),
-          details: {},
+          details,
         }),
       });
       onCreated();
@@ -114,7 +123,10 @@ export default function InvestmentModal({
               required
               name="product_id"
               value={form.product_id}
-              onChange={update}
+              onChange={(e) => {
+                update(e);
+                setDetails({});
+              }}
               className="h-10 w-full rounded-lg border border-slateblue/10 bg-white px-3 text-[11px] outline-none focus:border-teal/50"
             >
               <option value="">Choose a product</option>
@@ -131,6 +143,117 @@ export default function InvestmentModal({
               </p>
             )}
           </div>
+
+          {/* {productCode === "MF" && (
+            <div className="grid gap-3 sm:col-span-2 sm:grid-cols-3">
+              <Field
+                label="Units"
+                name="units"
+                type="number"
+                step="0.001"
+                min="0"
+                value={details.units || ""}
+                onChange={(e) => updateDetail("units", e.target.value)}
+                placeholder="120.5"
+              />
+              <Field
+                label="NAV (₹)"
+                name="nav"
+                type="number"
+                step="0.01"
+                min="0"
+                value={details.nav || ""}
+                onChange={(e) => updateDetail("nav", e.target.value)}
+                placeholder="45.20"
+              />
+              <Field
+                label="Folio No."
+                name="folio_number"
+                value={details.folio_number || ""}
+                onChange={(e) => updateDetail("folio_number", e.target.value)}
+                placeholder="123456/78"
+              />
+            </div>
+          )}
+
+          {productCode === "STOCK" && (
+            <div className="grid gap-3 sm:col-span-2 sm:grid-cols-3">
+              <Field
+                label="Symbol"
+                name="symbol"
+                value={details.symbol || ""}
+                onChange={(e) => updateDetail("symbol", e.target.value)}
+                placeholder="RELIANCE"
+              />
+              <Field
+                label="Quantity"
+                name="quantity"
+                type="number"
+                min="0"
+                value={details.quantity || ""}
+                onChange={(e) => updateDetail("quantity", e.target.value)}
+                placeholder="10"
+              />
+              <Field
+                label="Buy Price (₹)"
+                name="purchase_price"
+                type="number"
+                step="0.01"
+                min="0"
+                value={details.purchase_price || ""}
+                onChange={(e) => updateDetail("purchase_price", e.target.value)}
+                placeholder="2450"
+              />
+            </div>
+          )}
+
+          {productCode === "FD" && (
+            <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
+              <Field
+                label="Interest Rate (%)"
+                name="interest_rate"
+                type="number"
+                step="0.01"
+                min="0"
+                value={details.interest_rate || ""}
+                onChange={(e) => updateDetail("interest_rate", e.target.value)}
+                placeholder="7.25"
+              />
+              <Field
+                label="Tenure (Months)"
+                name="tenure_months"
+                type="number"
+                min="1"
+                value={details.tenure_months || ""}
+                onChange={(e) => updateDetail("tenure_months", e.target.value)}
+                placeholder="12"
+              />
+            </div>
+          )}
+
+          {(productCode === "GOLD" || productCode === "NPS" || productCode === "INSURANCE") && (
+            <div className="sm:col-span-2">
+              <Field
+                label={
+                  productCode === "GOLD"
+                    ? "Weight (Grams)"
+                    : productCode === "NPS"
+                    ? "PRAN / Tier"
+                    : "Policy Number"
+                }
+                name="extra_ref"
+                value={details.reference || ""}
+                onChange={(e) => updateDetail("reference", e.target.value)}
+                placeholder={
+                  productCode === "GOLD"
+                    ? "e.g. 10g"
+                    : productCode === "NPS"
+                    ? "e.g. Tier I"
+                    : "e.g. POL-987654"
+                }
+              />
+            </div>
+          )} */}
 
           <Field
             label="Investment name"

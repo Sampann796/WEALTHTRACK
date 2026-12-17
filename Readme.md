@@ -164,7 +164,7 @@ npm run dev
 ### Test
 
 #### `/register`
-```bash
+```json
 {
     "name": "test",
     "email" : "test@gmail.com",
@@ -173,19 +173,19 @@ npm run dev
 }
 ```
 Expected Output:
-```bash
+```json
 {"message":"User Registered!","user":{"id":4,"name":"test","email":"test@gmail.com","mobile":"1234567891","password":"$2b$...","updatedAt":"2026-12-15T07:13:34.828Z","createdAt":"2026-12-15T07:13:34.828Z"}}
 ```
 
 #### `/login`
-```bash
+```json
 {
     "email" : "test@gmail.com",
     "password": "testpassword"   
 }
 ```
 Expected Output:
-```bash
+```json
 {"message":"Logged IN!","user":{"id":4,"name":"test","email":"test@gmail.com","mobile":"1234567891"},"token":"eyt...","expiresIn":"1h"}
 ```
 
@@ -193,13 +193,37 @@ Expected Output:
 Authorization : Token
 
 Expected Output:
-```bash
+```json
 {"message":"You are in Profile!!","user":{"id":4,"email":"test@gmail.com","iat":1797318863,"exp":1797322463}}
 ```
 
-#### `product`
+#### `/products`
 
 Expected Output:
-```bash
+```json
 {"messages":"All products fetched!!","products":[{"id":1,"code":"MF","name":"Mutual Funds","description":"Professionally managed investment funds pooling money from multiple investors.","is_active":true,"createdAt":"2026-12-11T10:07:19.667Z","updatedAt":"2026-12-11T10:07:19.667Z"},{"id":2,"code":"STOCK","name":"Stocks / Equities"....}
+```
+
+#### `/investments`
+```json
+{
+    "product_id": 1,
+    "investment_name": "Parag",
+    "invested_amount": 50000.00,
+    "current_value": 56450.75,
+    "investment_date": "2025-06-15",
+    "maturity_date": "2025-06-19",
+    "details": {
+      "folio_number": "1029384756",
+      "units": 684.52,
+      "nav_at_purchase": 73.04,
+      "mode": "Lumpsum"
+    },
+    "notes": "Long-term core equity portfolio allocation"
+  }
+```
+
+Expected Output:
+```json
+{"success":true,"message":"Investment created!!","data":{"investment":{"id":5,"userId":6,"investmentProductId":1,"investment_name":"Parag","invested_amount":"50000.00","current_value":"56450.75","investment_date":"2025-06-15","maturity_date":"2025-06-19","details":{"mode":"Lumpsum","units":684.52,"folio_number":"1029384756","nav_at_purchase":73.04},"notes":"Long-term core equity portfolio allocation","updatedAt":"2026-12-17T10:22:38.032Z","createdAt":"2026-12-17T10:22:38.032Z","deletedAt":null},"transaction":{"id":5,"userId":6,"investment_id":5,"transaction_type":"INVEST","amount":"50000.00","transaction_date":"2025-06-15","remarks":"Initial investment","updatedAt":"2026-12-17T10:22:38.061Z","createdAt":"2026-12-17T10:22:38.061Z"}}}
 ```

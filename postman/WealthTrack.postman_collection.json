@@ -1,0 +1,234 @@
+{
+  "info": {
+    "_postman_id": "22c446d5-71de-466c-ad89-1bdc57722e6c",
+    "name": "WealthTrack",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60712064",
+    "_collection_link": "https://go.postman.co/collection/60712064-22c446d5-71de-466c-ad89-1bdc57722e6c?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Bisht\",\r\n  \"email\": \"bisht@gmail.com\",\r\n  \"mobile\": \"7985461394\",\r\n  \"password\": \"Password\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/register",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"bisht@gmail.com\",\r\n  \"password\": \"Password\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Profile",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NiwiZW1haWwiOiJiaXNodEBnbWFpbC5jb20iLCJpYXQiOjE3OTc1MDI3MzAsImV4cCI6MTc5NzUwNjMzMH0.cEncdCjmzH9zfHTkZbF6X9NYTaA9R2h0RdMlaDbCCBw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"bisht@gmail.com\",\r\n  \"password\": \"Password\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/profile",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "profile"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Products",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NiwiZW1haWwiOiJiaXNodEBnbWFpbC5jb20iLCJpYXQiOjE3OTc1MDI3MzAsImV4cCI6MTc5NzUwNjMzMH0.cEncdCjmzH9zfHTkZbF6X9NYTaA9R2h0RdMlaDbCCBw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"bisht@gmail.com\",\r\n  \"password\": \"Password\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/products",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Investments",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NiwiZW1haWwiOiJiaXNodEBnbWFpbC5jb20iLCJpYXQiOjE3OTc1MDI3MzAsImV4cCI6MTc5NzUwNjMzMH0.cEncdCjmzH9zfHTkZbF6X9NYTaA9R2h0RdMlaDbCCBw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"product_id\": 1,\r\n    \"investment_name\": \"Parag\",\r\n    \"invested_amount\": 50000.00,\r\n    \"current_value\": 56450.75,\r\n    \"investment_date\": \"2025-06-15\",\r\n    \"maturity_date\": \"2025-06-19\",\r\n    \"details\": {\r\n      \"folio_number\": \"1029384756\",\r\n      \"units\": 684.52,\r\n      \"nav_at_purchase\": 73.04,\r\n      \"mode\": \"Lumpsum\"\r\n    },\r\n    \"notes\": \"Long-term core equity portfolio allocation\"\r\n  }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/investments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "investments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Investments",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NiwiZW1haWwiOiJiaXNodEBnbWFpbC5jb20iLCJpYXQiOjE3OTc1MDI3MzAsImV4cCI6MTc5NzUwNjMzMH0.cEncdCjmzH9zfHTkZbF6X9NYTaA9R2h0RdMlaDbCCBw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/investments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "investments"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
