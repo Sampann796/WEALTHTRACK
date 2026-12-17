@@ -10,13 +10,13 @@ export default function InvestmentsTab({ onAdd }) {
     <>
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
-          <div className="text-[9px] font-bold uppercase tracking-[.17em] text-teal">
+          <div className="text-[11px] font-bold uppercase tracking-[.17em] text-teal">
             Your portfolio
           </div>
           <h1 className="display mt-1 text-[28px] font-medium text-slateblue">
             Investments
           </h1>
-          <p className="mt-1 text-[10px] text-slateblue/50">
+          <p className="mt-1 text-[11px] text-slateblue/50">
             Add an investment and keep your portfolio record up to date.
           </p>
         </div>
@@ -32,7 +32,7 @@ export default function InvestmentsTab({ onAdd }) {
 
       <EmptyPortfolio onAdd={onAdd} authenticated />
 
-      <div className="mt-4 flex items-start gap-3 rounded-xl border border-rose/20 bg-white p-4">
+      {/* <div className="mt-4 flex items-start gap-3 rounded-xl border border-rose/20 bg-white p-4">
         <div className="mt-0.5 text-rose">
           <CircleHelp size={15} />
         </div>
@@ -41,7 +41,7 @@ export default function InvestmentsTab({ onAdd }) {
           endpoint to list them. Once a read endpoint is available, this page
           can show your saved holdings and history.
         </p>
-      </div>
+      </div> */}
     </>
   );
 }

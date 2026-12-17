@@ -177,9 +177,7 @@ export default function InvestmentModal({
           <div>
             <label className="mb-1.5 block text-[9px] font-bold uppercase tracking-[.12em] text-slateblue/55">
               Notes{" "}
-              <span className="font-normal normal-case tracking-normal">
-                (optional)
-              </span>
+              
             </label>
             <input
               name="notes"

@@ -11,10 +11,10 @@ export default function Wordmark() {
       </div>
       <div>
         <div className="display text-[19px] font-semibold leading-none tracking-[-.03em] text-white">
-          wealthtrack
+          WealthTrack
         </div>
         <div className="mt-1 text-[9px] font-semibold uppercase tracking-[.2em] text-white/45">
-          Private wealth
+         Your Private wealth
         </div>
       </div>
     </div>

@@ -96,7 +96,7 @@ export default function Sidebar({
         </div>
 
         <div className="mt-auto">
-          <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-slateblue to-deepteal p-4">
+          {/* <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-slateblue to-deepteal p-4">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-rose">
               <Sparkles size={16} />
             </div>
@@ -106,7 +106,7 @@ export default function Sidebar({
             <p className="mt-1 text-[9px] leading-4 text-white/55">
               Your investments, thoughtfully gathered in one place.
             </p>
-          </div>
+          </div> */}
 
           <button
             onClick={onSignOut}
@@ -116,9 +116,9 @@ export default function Sidebar({
             Sign out
           </button>
 
-          <div className="px-3 text-[9px] text-white/25">
-            WEALTHTRACK · 2026
-          </div>
+          {/* <div className="px-3 text-[9px] text-white/25">
+            WEALTHTRACK
+          </div> */}
         </div>
       </aside>
     </>

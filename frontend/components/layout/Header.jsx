@@ -31,19 +31,21 @@ export default function Header({ current, user, onAdd, setMobileOpen }) {
       </div>
 
       <div className="flex items-center gap-2 md:gap-3">
-        <button
+        
+        {/* <button
           className="hidden h-9 w-9 place-items-center rounded-full border border-slateblue/10 text-slateblue/55 transition hover:bg-paper sm:grid"
           aria-label="Search"
         >
           <Search size={15} />
-        </button>
-        <button
+        </button> */}
+        {/* <button
           className="relative grid h-9 w-9 place-items-center rounded-full border border-slateblue/10 text-slateblue/55 transition hover:bg-paper"
           aria-label="Notifications"
         >
           <Bell size={15} />
           <span className="absolute right-[8px] top-[7px] h-1.5 w-1.5 rounded-full bg-rose ring-2 ring-white" />
-        </button>
+        </button> */}
+
         <button
           onClick={onAdd}
           className="flex h-9 items-center gap-2 rounded-lg bg-deepteal px-3 text-[10px] font-semibold text-white shadow-sm transition hover:bg-slateblue"

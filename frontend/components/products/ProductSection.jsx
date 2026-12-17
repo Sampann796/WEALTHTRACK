@@ -12,8 +12,8 @@ export default function ProductSection({ products, loading, error, onRetry }) {
           <h3 className="display text-[16px] font-medium text-slateblue">
             Investment universe
           </h3>
-          <p className="mt-0.5 text-[9px] text-slateblue/45">
-            Products available in your account
+          <p className="mt-0.5 text-[11px] text-slateblue/45">
+            Products available in for you
           </p>
         </div>
         <div className="grid h-8 w-8 place-items-center rounded-lg bg-teal/10 text-teal">
@@ -53,7 +53,7 @@ export default function ProductSection({ products, loading, error, onRetry }) {
                 <Landmark size={14} />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-[10px] font-semibold text-slateblue">
+                <div className="text-[10px] font-bold text-slateblue">
                   {p.name}
                 </div>
                 <div className="mt-0.5 truncate text-[9px] text-slateblue/45">

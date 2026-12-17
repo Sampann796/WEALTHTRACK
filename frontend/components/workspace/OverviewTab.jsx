@@ -26,22 +26,26 @@ export default function OverviewTab({
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[.17em] text-teal">
-            <span className="h-1.5 w-1.5 rounded-full bg-rose" />
+          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.17em] text-teal">
+            {/* <span className="h-1.5 w-1.5 rounded-full bg-rose" /> */}
             Overview
           </div>
           <h1 className="display mt-1 text-[27px] font-medium tracking-[-.03em] text-slateblue md:text-[32px]">
             Your financial canvas
           </h1>
-          <p className="mt-1 text-[10px] text-slateblue/50">
-            A considered view of what you’re building.
+          <p className="mt-1 text-[13px] text-slateblue/50">
+            A considered view of what you're building.
           </p>
         </div>
 
         <div className="flex items-center gap-1.5 rounded-lg border border-slateblue/10 bg-white px-3 py-2 text-[9px] font-semibold text-slateblue/50">
-          <CalendarDays size={13} className="text-teal" />
-          As of today
-        </div>
+        <CalendarDays size={13} className="text-teal" />
+        As of {new Date().toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })}
+      </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -88,7 +92,7 @@ export default function OverviewTab({
               <h3 className="display text-[16px] font-medium text-slateblue">
                 Portfolio performance
               </h3>
-              <p className="mt-0.5 text-[9px] text-slateblue/45">
+              <p className="mt-0.5 text-[11px] text-slateblue/45">
                 Your value over time
               </p>
             </div>

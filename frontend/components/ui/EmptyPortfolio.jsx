@@ -11,8 +11,8 @@ export default function EmptyPortfolio({ onAdd, authenticated }) {
 
       <div className="relative flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
         <div className="max-w-[450px]">
-          <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[.18em] text-teal">
-            <span className="h-px w-5 bg-rose" />
+          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.18em] text-teal">
+            {/* <span className="h-px w-5 bg-rose" /> */}
             Your next chapter
           </div>
           <h2 className="display mt-3 text-[26px] font-medium leading-tight tracking-[-.025em] text-slateblue md:text-[31px]">

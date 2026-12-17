@@ -13,13 +13,13 @@ export default function ProfileTab({
   return (
     <>
       <div className="mb-6">
-        <div className="text-[9px] font-bold uppercase tracking-[.17em] text-teal">
+        <div className="text-[11px] font-bold uppercase tracking-[.17em] text-teal">
           Account
         </div>
         <h1 className="display mt-1 text-[28px] font-medium text-slateblue">
           Your profile
         </h1>
-        <p className="mt-1 text-[10px] text-slateblue/50">
+        <p className="mt-1 text-[11px] text-slateblue/50">
           Your account identity from the secure profile endpoint.
         </p>
       </div>
@@ -36,10 +36,10 @@ export default function ProfileTab({
         </div>
         <div className="mt-1 text-[11px] text-slateblue/55">{userEmail}</div>
 
-        <div className="mt-5 flex items-center gap-2 rounded-lg bg-teal/5 px-3 py-2.5 text-[9px] text-teal">
+        {/* <div className="mt-5 flex items-center gap-2 rounded-lg bg-teal/5 px-3 py-2.5 text-[9px] text-teal">
           <ShieldCheck size={14} />
           Authenticated with a secure session token
-        </div>
+        </div> */}
 
         <button
           onClick={onRefreshProfile}
