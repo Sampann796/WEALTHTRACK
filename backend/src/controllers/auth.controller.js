@@ -1,4 +1,4 @@
-const {registerUser, loginUser} = require("../services/auth.service");
+const {registerUser, loginUser, getUserProfile} = require("../services/auth.service");
 
 const register = async (req, res, next) => {
     try {
@@ -29,7 +29,20 @@ const login = async (req, res, next) => {
     }
 };
 
+const getProfile = async (req, res, next) => {
+    try {
+        const user = await getUserProfile(req.user.id);
+        return res.status(200).json({
+            message: "Profile fetched successfully",
+            user
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     register,
-    login
+    login,
+    getProfile
 };

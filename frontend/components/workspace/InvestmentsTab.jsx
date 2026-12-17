@@ -1,11 +1,18 @@
-import { CircleHelp, Plus } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
+import { money } from "../../lib/constants";
 import EmptyPortfolio from "../ui/EmptyPortfolio";
 
 /**
- * InvestmentsTab — Portfolio tab providing the "Add investment" CTA and an API status notice
- * until a backend holdings read endpoint is available.
+ * InvestmentsTab — Portfolio tab displaying the authenticated user's investments
+ * fetched from `GET /investments`, with loading, error, and empty states.
  */
-export default function InvestmentsTab({ onAdd }) {
+export default function InvestmentsTab({
+  investments = [],
+  loading = false,
+  error = "",
+  onRetry,
+  onAdd,
+}) {
   return (
     <>
       <div className="mb-6 flex items-end justify-between gap-4">
@@ -30,18 +37,80 @@ export default function InvestmentsTab({ onAdd }) {
         </button>
       </div>
 
-      <EmptyPortfolio onAdd={onAdd} authenticated />
-
-      {/* <div className="mt-4 flex items-start gap-3 rounded-xl border border-rose/20 bg-white p-4">
-        <div className="mt-0.5 text-rose">
-          <CircleHelp size={15} />
+      {loading && investments.length === 0 ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map((item) => (
+            <div
+              key={item}
+              className="h-36 animate-pulse rounded-2xl border border-slateblue/[.08] bg-white p-5 shadow-soft"
+            />
+          ))}
         </div>
-        <p className="text-[10px] leading-5 text-slateblue/60">
-          The current backend can save investments but does not yet provide an
-          endpoint to list them. Once a read endpoint is available, this page
-          can show your saved holdings and history.
-        </p>
-      </div> */}
+      ) : error && investments.length === 0 ? (
+        <div className="rounded-2xl border border-rose/25 bg-white p-6 shadow-soft">
+          <p className="text-[12px] font-semibold text-slateblue">
+            Could not load your investments
+          </p>
+          <p className="mt-1 text-[11px] text-slateblue/60">{error}</p>
+          {onRetry && (
+            <button
+              onClick={onRetry}
+              className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slateblue/10 px-4 py-2 text-[10px] font-semibold text-slateblue hover:bg-paper"
+            >
+              <RefreshCw size={13} />
+              Try again
+            </button>
+          )}
+        </div>
+      ) : investments.length === 0 ? (
+        <EmptyPortfolio onAdd={onAdd} authenticated />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {investments.map((inv) => (
+            <div
+              key={inv.id}
+              className="rounded-2xl border border-slateblue/[.08] bg-white p-5 shadow-soft"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate text-[13px] font-semibold text-slateblue">
+                    {inv.investment_name || "Investment"}
+                  </div>
+                  <div className="mt-0.5 text-[10px] text-slateblue/50">
+                    {inv.investment_date
+                      ? new Date(inv.investment_date).toLocaleDateString("en-IN")
+                      : "—"}
+                  </div>
+                </div>
+                {inv.status && (
+                  <span className="rounded-full bg-teal/10 px-2.5 py-0.5 text-[9px] font-semibold capitalize text-teal">
+                    {inv.status}
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slateblue/[.06] pt-4">
+                <div>
+                  <div className="text-[9px] font-bold uppercase tracking-[.12em] text-slateblue/45">
+                    Invested
+                  </div>
+                  <div className="mt-0.5 text-[14px] font-semibold text-slateblue">
+                    {money.format(Number(inv.invested_amount || 0))}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[9px] font-bold uppercase tracking-[.12em] text-slateblue/45">
+                    Current Value
+                  </div>
+                  <div className="mt-0.5 text-[14px] font-semibold text-teal">
+                    {money.format(Number(inv.current_value || 0))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 }

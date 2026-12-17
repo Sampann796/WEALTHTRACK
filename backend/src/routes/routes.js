@@ -1,5 +1,5 @@
 const express = require("express");
-const { register, login } = require("../controllers/auth.controller");
+const { register, login, getProfile } = require("../controllers/auth.controller");
 const authMiddleware = require("../middleware/auth.middleware");
 const products = require("../controllers/product.controller");
 const validate = require("../middleware/validate.middleware");
@@ -13,11 +13,7 @@ const router = express.Router();
 router.post("/register", validate(registerSchema), register);
 router.post("/login", validate(loginSchema), login);
 
-router.get("/profile", authMiddleware, (req, res) => {
-    res.json({
-        message: "You are in Profile!!", user: req.user
-    });
-});
+router.get("/profile", authMiddleware, getProfile);
 
 router.get("/products", products);
 

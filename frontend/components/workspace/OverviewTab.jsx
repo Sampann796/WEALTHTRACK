@@ -8,6 +8,7 @@ import {
 import EmptyPortfolio from "../ui/EmptyPortfolio";
 import MetricCard from "../ui/MetricCard";
 import ProductSection from "../products/ProductSection";
+import { money } from "../../lib/constants";
 
 /**
  * OverviewTab — Default workspace dashboard showing summary metric cards,
@@ -18,10 +19,24 @@ export default function OverviewTab({
   productsLoading,
   productsError,
   activeProductsCount,
+  investments = [],
+  investmentsLoading = false,
   authenticated,
   onAdd,
   onRetryProducts,
 }) {
+  const totalInvested = investments.reduce(
+    (sum, inv) => sum + Number(inv.invested_amount || 0),
+    0
+  );
+  const portfolioValue = investments.reduce(
+    (sum, inv) => sum + Number(inv.current_value || 0),
+    0
+  );
+  const returns = portfolioValue - totalInvested;
+  const returnPct =
+    totalInvested > 0 ? ((returns / totalInvested) * 100).toFixed(1) : "0.0";
+  const hasHoldings = investments.length > 0;
   return (
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -51,27 +66,28 @@ export default function OverviewTab({
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label="Portfolio value"
-          value="—"
-          detail="Awaiting portfolio read API"
+          value={investmentsLoading && !hasHoldings ? "…" : money.format(portfolioValue)}
+          detail={
+            hasHoldings
+              ? `${investments.length} active holding${investments.length === 1 ? "" : "s"}`
+              : "No active holdings yet"
+          }
           icon={WalletCards}
           tone="teal"
-          locked
         />
         <MetricCard
           label="Total invested"
-          value="—"
-          detail="Awaiting portfolio read API"
+          value={investmentsLoading && !hasHoldings ? "…" : money.format(totalInvested)}
+          detail="Cumulative principal invested"
           icon={ArrowDownLeft}
           tone="slate"
-          locked
         />
         <MetricCard
           label="Returns"
-          value="—"
-          detail="Available when holdings can load"
+          value={investmentsLoading && !hasHoldings ? "…" : money.format(returns)}
+          detail={`${returns >= 0 ? "+" : ""}${returnPct}% overall`}
           icon={ArrowUpRight}
           tone="rose"
-          locked
         />
         <MetricCard
           label="Products available"
@@ -81,9 +97,11 @@ export default function OverviewTab({
         />
       </div>
 
-      <div className="mt-5">
-        <EmptyPortfolio onAdd={onAdd} authenticated={authenticated} />
-      </div>
+      {!hasHoldings && !investmentsLoading && (
+        <div className="mt-5">
+          <EmptyPortfolio onAdd={onAdd} authenticated={authenticated} />
+        </div>
+      )}
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[1.35fr_.8fr]">
         <div className="rounded-2xl border border-slateblue/[.08] bg-white p-5 shadow-soft">

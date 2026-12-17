@@ -59,7 +59,20 @@ const loginUser = async (email, password) => {
     };
 };
 
+const getUserProfile = async (userId) => {
+    const user = await User.findByPk(userId, {
+        attributes: ["id", "name", "email", "mobile", "createdAt", "updatedAt"]
+    });
+    if (!user) {
+        const error = new Error("User not found");
+        error.statusCode = 404;
+        throw error;
+    }
+    return user;
+};
+
 module.exports = {
     registerUser,
-    loginUser
+    loginUser,
+    getUserProfile
 };

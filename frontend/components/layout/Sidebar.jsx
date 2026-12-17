@@ -75,10 +75,26 @@ export default function Sidebar({
           Your account
         </div>
 
-        <div className="mt-3 rounded-xl border border-white/10 bg-white/[.04] p-3">
+        <button
+          type="button"
+          onClick={() => {
+            setCurrent("Profile");
+            setMobileOpen(false);
+          }}
+          className={`mt-3 w-full rounded-xl border p-3 text-left transition ${
+            current === "Profile"
+              ? "border-white/25 bg-white/10 shadow-inner"
+              : "border-white/10 bg-white/[.04] hover:border-white/20 hover:bg-white/[.08]"
+          }`}
+        >
           <div className="flex items-center gap-3">
-            <div className="grid h-8 w-8 place-items-center rounded-full bg-teal text-[11px] font-bold">
-              {user?.name?.[0]?.toUpperCase() || "W"}
+            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-teal text-[11px] font-bold">
+              {user?.name
+                ?.split(" ")
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((part) => part[0].toUpperCase())
+                .join("") || "W"}
             </div>
             <div className="min-w-0">
               <div className="truncate text-[11px] font-semibold">
@@ -93,7 +109,7 @@ export default function Sidebar({
             <ShieldCheck size={13} className="text-rose" /> Secure, private
             workspace
           </div>
-        </div>
+        </button>
 
         <div className="mt-auto">
           {/* <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-slateblue to-deepteal p-4">

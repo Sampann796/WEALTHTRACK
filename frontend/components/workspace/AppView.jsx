@@ -24,8 +24,13 @@ export default function AppView({ user, token, onSignOut }) {
   const [productsError, setProductsError] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [toast, setToast] = useState("");
-  const [profileName, setProfileName] = useState(user?.name || "");
+  const [profile, setProfile] = useState(user || null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileError, setProfileError] = useState("");
   const [profileMessage, setProfileMessage] = useState("");
+  const [investments, setInvestments] = useState([]);
+  const [investmentsLoading, setInvestmentsLoading] = useState(false);
+  const [investmentsError, setInvestmentsError] = useState("");
 
   async function loadProducts() {
     setProductsLoading(true);
@@ -55,15 +60,45 @@ export default function AppView({ user, token, onSignOut }) {
     [products]
   );
 
-  async function refreshProfile() {
+  async function refreshProfile(showSuccessMessage = false) {
+    if (!token) return;
+    setProfileLoading(true);
+    setProfileError("");
+    if (showSuccessMessage) setProfileMessage("");
     try {
       const data = await api("/profile", { token });
-      setProfileName(data?.user?.name || user?.name || "");
-      setProfileMessage("Profile verified with your account.");
+      if (data?.user) {
+        setProfile(data.user);
+      }
+      if (showSuccessMessage) {
+        setProfileMessage("Profile verified with your account.");
+      }
     } catch (e) {
-      setProfileMessage(e.message);
+      setProfileError(e.message);
+    } finally {
+      setProfileLoading(false);
     }
   }
+
+  async function loadInvestments() {
+    if (!token) return;
+    setInvestmentsLoading(true);
+    setInvestmentsError("");
+    try {
+      const res = await api("/investments", { token });
+      const list = Array.isArray(res?.data) ? res.data : res?.data?.investments || [];
+      setInvestments(list);
+    } catch (e) {
+      setInvestmentsError(e.message);
+    } finally {
+      setInvestmentsLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    refreshProfile(false);
+    loadInvestments();
+  }, [token]);
 
   return (
     <div className="min-h-screen">
@@ -91,6 +126,8 @@ export default function AppView({ user, token, onSignOut }) {
               productsLoading={productsLoading}
               productsError={productsError}
               activeProductsCount={activeProducts.length}
+              investments={investments}
+              investmentsLoading={investmentsLoading}
               authenticated={!!token}
               onAdd={() => setShowModal(true)}
               onRetryProducts={loadProducts}
@@ -98,7 +135,13 @@ export default function AppView({ user, token, onSignOut }) {
           )}
 
           {current === "Investments" && (
-            <InvestmentsTab onAdd={() => setShowModal(true)} />
+            <InvestmentsTab
+              investments={investments}
+              loading={investmentsLoading}
+              error={investmentsError}
+              onRetry={loadInvestments}
+              onAdd={() => setShowModal(true)}
+            />
           )}
 
           {current === "Products" && (
@@ -112,10 +155,11 @@ export default function AppView({ user, token, onSignOut }) {
 
           {current === "Profile" && (
             <ProfileTab
-              profileName={profileName}
-              userEmail={user?.email}
+              profile={profile}
+              loading={profileLoading}
+              error={profileError}
               profileMessage={profileMessage}
-              onRefreshProfile={refreshProfile}
+              onRefreshProfile={() => refreshProfile(true)}
             />
           )}
 
@@ -134,7 +178,7 @@ export default function AppView({ user, token, onSignOut }) {
           products={activeProducts}
           token={token}
           onClose={() => setShowModal(false)}
-          onCreated={() => {}}
+          onCreated={loadInvestments}
           notify={setToast}
         />
       )}
