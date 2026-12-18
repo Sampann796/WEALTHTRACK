@@ -3,14 +3,18 @@ const Investments = require("../models/investments");
 const Transactions = require("../models/transactions");
 const InvestmentProducts = require("../models/investment_products");
 
+const createHttpError = (message, statusCode) => {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
+};
+
 const createInvestment = async (userId, investment_data) => {
     const { product_id, investment_name, invested_amount, current_value, investment_date, maturity_date, details, notes, remarks = "Initial investment" } = investment_data;
 
     const product = await InvestmentProducts.findByPk(product_id);
     if (!product) {
-        const error = new Error("Investment product not found!");
-        error.statusCode = 404;
-        throw error;
+        throw createHttpError("Investment product not found!", 404);
     }
 
     return await sequelize.transaction(async (t) => {
@@ -80,6 +84,58 @@ const calculateInvestmentMetrics = (investedAmount, currentValue) => {
     };
 };
 
+const INVESTMENT_ATTRIBUTES = [
+    "id",
+    "userId",
+    "investmentProductId",
+    "investment_name",
+    "invested_amount",
+    "current_value",
+    "investment_date",
+    "maturity_date",
+    "details",
+    "notes",
+    "createdAt",
+    "updatedAt",
+];
+
+const TRANSACTION_ATTRIBUTES = [
+    "id",
+    "investment_id",
+    "transaction_type",
+    "amount",
+    "transaction_date",
+    "remarks",
+    "createdAt",
+    "updatedAt",
+];
+
+const PRODUCT_INCLUDE = {
+    model: InvestmentProducts,
+    attributes: ["id", "code", "name"],
+};
+
+const UPDATABLE_FIELDS = [
+    "investment_name",
+    "invested_amount",
+    "current_value",
+    "investment_date",
+    "maturity_date",
+    "details",
+    "notes",
+];
+
+const toDateOnly = (dateValue) => new Date(dateValue).toISOString().slice(0, 10);
+
+const formatInvestmentWithMetrics = (record) => {
+    const plain = record.get({ plain: true });
+    const metrics = calculateInvestmentMetrics(plain.invested_amount, plain.current_value);
+    return {
+        ...plain,
+        ...metrics,
+    };
+};
+
 const getUserInvestments = async (userId, { productId, page = 1, limit = 10, sort = "investment_date_desc" } = {}) => {
     const where = { userId };
     if (productId !== undefined) {
@@ -91,40 +147,14 @@ const getUserInvestments = async (userId, { productId, page = 1, limit = 10, sor
 
     const { count, rows } = await Investments.findAndCountAll({
         where,
-        include: [
-            {
-                model: InvestmentProducts,
-                attributes: ["id", "code", "name"],
-            },
-        ],
-        attributes: [
-            "id",
-            "userId",
-            "investmentProductId",
-            "investment_name",
-            "invested_amount",
-            "current_value",
-            "investment_date",
-            "maturity_date",
-            "details",
-            "notes",
-            "createdAt",
-            "updatedAt",
-        ],
+        include: [PRODUCT_INCLUDE],
+        attributes: INVESTMENT_ATTRIBUTES,
         order,
         limit,
         offset,
     });
 
-    const investments = rows.map((record) => {
-        const plain = record.get({ plain: true });
-        const metrics = calculateInvestmentMetrics(plain.invested_amount, plain.current_value);
-        return {
-            ...plain,
-            ...metrics,
-        };
-    });
-
+    const investments = rows.map(formatInvestmentWithMetrics);
     const totalPages = Math.ceil(count / limit);
 
     return {
@@ -138,4 +168,127 @@ const getUserInvestments = async (userId, { productId, page = 1, limit = 10, sor
     };
 };
 
-module.exports = { createInvestment, getUserInvestments };
+const getUserInvestmentById = async (userId, investmentId) => {
+    const record = await Investments.findOne({
+        where: { id: investmentId, userId },
+        include: [
+            PRODUCT_INCLUDE,
+            {
+                model: Transactions,
+                where: { userId },
+                required: false,
+                attributes: TRANSACTION_ATTRIBUTES,
+            },
+        ],
+        attributes: INVESTMENT_ATTRIBUTES,
+        order: [
+            [Transactions, "transaction_date", "DESC"],
+            [Transactions, "id", "DESC"],
+        ],
+    });
+
+    if (!record) {
+        throw createHttpError("Investment not found", 404);
+    }
+
+    const plain = record.get({ plain: true });
+    const { transactions = [], ...investmentData } = plain;
+    const metrics = calculateInvestmentMetrics(investmentData.invested_amount, investmentData.current_value);
+
+    return {
+        investment: {
+            ...investmentData,
+            ...metrics,
+        },
+        transactions,
+    };
+};
+
+const updateUserInvestment = async (userId, investmentId, updateData) => {
+    const investment = await Investments.findOne({
+        where: { id: investmentId, userId },
+        include: [PRODUCT_INCLUDE],
+        attributes: INVESTMENT_ATTRIBUTES,
+    });
+
+    if (!investment) {
+        throw createHttpError("Investment not found", 404);
+    }
+
+    if (updateData.invested_amount !== undefined) {
+        const txCount = await Transactions.count({
+            where: { investment_id: investmentId, userId },
+        });
+        if (txCount > 0) {
+            throw createHttpError(
+                "invested_amount cannot be modified directly once transactions exist. Use the transactions API instead.",
+                400
+            );
+        }
+    }
+
+    if (updateData.investment_date !== undefined) {
+        const earliestTxDate = await Transactions.min("transaction_date", {
+            where: { investment_id: investmentId, userId },
+        });
+        if (earliestTxDate && toDateOnly(updateData.investment_date) > toDateOnly(earliestTxDate)) {
+            throw createHttpError("investment_date cannot be later than existing transaction dates", 400);
+        }
+    }
+
+    const effectiveInvestmentDate =
+        updateData.investment_date !== undefined
+            ? toDateOnly(updateData.investment_date)
+            : toDateOnly(investment.investment_date);
+    const effectiveMaturityDate =
+        updateData.maturity_date !== undefined
+            ? toDateOnly(updateData.maturity_date)
+            : toDateOnly(investment.maturity_date);
+
+    if (effectiveMaturityDate <= effectiveInvestmentDate) {
+        throw createHttpError("maturity_date must be later than investment_date", 400);
+    }
+
+    const updates = {};
+    for (const field of UPDATABLE_FIELDS) {
+        if (updateData[field] === undefined) continue;
+        if (field === "investment_name") {
+            updates[field] = updateData[field].trim();
+        } else if (field === "investment_date" || field === "maturity_date") {
+            updates[field] = toDateOnly(updateData[field]);
+        } else {
+            updates[field] = updateData[field];
+        }
+    }
+
+    await investment.update(updates);
+    await investment.reload({
+        include: [PRODUCT_INCLUDE],
+        attributes: INVESTMENT_ATTRIBUTES,
+    });
+
+    return {
+        investment: formatInvestmentWithMetrics(investment),
+    };
+};
+
+const deleteUserInvestment = async (userId, investmentId) => {
+    const investment = await Investments.findOne({
+        where: { id: investmentId, userId },
+    });
+
+    if (!investment) {
+        throw createHttpError("Investment not found", 404);
+    }
+
+    // Soft-delete using Sequelize paranoid mode so associated transactions stay intact.
+    await investment.destroy();
+};
+
+module.exports = {
+    createInvestment,
+    getUserInvestments,
+    getUserInvestmentById,
+    updateUserInvestment,
+    deleteUserInvestment,
+};

@@ -4,8 +4,19 @@ const authMiddleware = require("../middleware/auth.middleware");
 const products = require("../controllers/product.controller");
 const validate = require("../middleware/validate.middleware");
 const { registerSchema, loginSchema } = require("../validators/auth.validator");
-const { addInvestment, getInvestments } = require("../controllers/investments.controller");
-const { investmentsSchema, getInvestmentsQuerySchema } = require("../validators/investments.validator");
+const {
+    addInvestment,
+    getInvestments,
+    getInvestmentById,
+    updateInvestment,
+    deleteInvestment,
+} = require("../controllers/investments.controller");
+const {
+    investmentsSchema,
+    getInvestmentsQuerySchema,
+    investmentIdParamSchema,
+    updateInvestmentSchema,
+} = require("../validators/investments.validator");
 // const {transactionsSchema} = require("../validators/transaction.validator");
 
 const router = express.Router();
@@ -19,5 +30,8 @@ router.get("/products", products);
 
 router.post("/investments", authMiddleware, validate(investmentsSchema), addInvestment);
 router.get("/investments", authMiddleware, validate(getInvestmentsQuerySchema, "query"), getInvestments);
+router.get("/investments/:id", authMiddleware, validate(investmentIdParamSchema, "params"), getInvestmentById);
+router.put("/investments/:id", authMiddleware, validate(investmentIdParamSchema, "params"), validate(updateInvestmentSchema), updateInvestment);
+router.delete("/investments/:id", authMiddleware, validate(investmentIdParamSchema, "params"), deleteInvestment);
 
 module.exports = router;

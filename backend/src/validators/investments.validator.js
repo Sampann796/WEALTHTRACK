@@ -41,4 +41,41 @@ const getInvestmentsQuerySchema = Joi.object({
     })
 });
 
-module.exports = { investmentsSchema, getInvestmentsQuerySchema };
+const investmentIdParamSchema = Joi.object({
+    id: Joi.number().integer().positive().required().messages({
+        'number.base': 'Investment ID must be a valid integer',
+        'number.integer': 'Investment ID must be a valid integer',
+        'number.positive': 'Investment ID must be a positive integer',
+        'any.required': 'Investment ID is required'
+    })
+});
+
+const updateInvestmentSchema = Joi.object({
+    investment_name: Joi.string().trim().pattern(/^[a-zA-Z0-9 ]+$/).min(3).max(150).messages({
+        'string.pattern.base': 'investment_name must contain only letters, numbers, and spaces!'
+    }),
+    invested_amount: Joi.number().min(0).precision(2).messages({
+        'number.min': 'invested_amount cannot be negative'
+    }),
+    current_value: Joi.number().min(0).precision(2).messages({
+        'number.min': 'current_value cannot be negative'
+    }),
+    investment_date: Joi.date().max('now').messages({
+        'date.base': 'investment_date must be a valid date!',
+        'date.max': 'investment_date cannot be in the future!'
+    }),
+    maturity_date: Joi.date().messages({
+        'date.base': 'maturity_date must be a valid date!'
+    }),
+    details: Joi.alternatives().try(Joi.object(), Joi.array()).allow(null),
+    notes: Joi.string().max(500).allow('', null)
+}).min(1).messages({
+    'object.min': 'At least one field must be provided for update'
+});
+
+module.exports = {
+    investmentsSchema,
+    getInvestmentsQuerySchema,
+    investmentIdParamSchema,
+    updateInvestmentSchema
+};

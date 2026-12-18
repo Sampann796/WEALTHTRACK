@@ -1,4 +1,10 @@
-const { createInvestment, getUserInvestments } = require("../services/investments.service");
+const {
+    createInvestment,
+    getUserInvestments,
+    getUserInvestmentById,
+    updateUserInvestment,
+    deleteUserInvestment,
+} = require("../services/investments.service");
 
 const addInvestment = async (req, res, next) => {
     try {
@@ -26,4 +32,48 @@ const getInvestments = async (req, res, next) => {
     }
 };
 
-module.exports = { addInvestment, getInvestments };
+const getInvestmentById = async (req, res, next) => {
+    try {
+        const result = await getUserInvestmentById(req.user.id, req.validatedParams.id);
+        return res.status(200).json({
+            success: true,
+            message: "Investment fetched successfully",
+            data: result
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
+const updateInvestment = async (req, res, next) => {
+    try {
+        const result = await updateUserInvestment(req.user.id, req.validatedParams.id, req.body);
+        return res.status(200).json({
+            success: true,
+            message: "Investment updated successfully",
+            data: result
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
+const deleteInvestment = async (req, res, next) => {
+    try {
+        await deleteUserInvestment(req.user.id, req.validatedParams.id);
+        return res.status(200).json({
+            success: true,
+            message: "Investment deleted successfully"
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
+module.exports = {
+    addInvestment,
+    getInvestments,
+    getInvestmentById,
+    updateInvestment,
+    deleteInvestment,
+};
