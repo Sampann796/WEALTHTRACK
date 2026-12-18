@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import LoginPanel from "../components/auth/LoginPanel";
 import AppView from "../components/workspace/AppView";
-import { api } from "../lib/api";
+import { api, resetUnauthorizedState, setUnauthorizedHandler } from "../lib/api";
 
 /**
  * Home — Root entry component for WealthTrack.
@@ -18,6 +18,13 @@ export default function Home() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    setUnauthorizedHandler(() => {
+      localStorage.removeItem("wealthtrack_token");
+      localStorage.removeItem("wealthtrack_user");
+      setSession(null);
+      setError("Your session has expired. Please sign in again.");
+    });
+
     try {
       const token = localStorage.getItem("wealthtrack_token");
       const user = JSON.parse(
@@ -26,6 +33,8 @@ export default function Home() {
       if (token) setSession({ token, user });
     } catch {}
     setReady(true);
+
+    return () => setUnauthorizedHandler(null);
   }, []);
 
   async function authenticate(mode, form) {
@@ -56,6 +65,7 @@ export default function Home() {
         throw new Error("The API response did not include a login token.");
       }
 
+      resetUnauthorizedState();
       localStorage.setItem("wealthtrack_token", data.token);
       localStorage.setItem("wealthtrack_user", JSON.stringify(data.user || null));
       setSession({ token: data.token, user: data.user || null });

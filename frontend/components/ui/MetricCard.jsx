@@ -20,12 +20,12 @@ export default function MetricCard({
         : "bg-teal/10 text-teal";
 
   return (
-    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#E8ECEB] bg-white p-5 shadow-soft transition hover:border-slateblue/15">
+    <div className="animate-card-enter relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#E8ECEB] bg-white p-5 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-slateblue/15 hover:shadow-md">
       <div className="flex items-start justify-between gap-2">
         <div className="text-[12px] font-medium text-slateblue/65">
           {label}
         </div>
-        <div className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${toneClasses}`}>
+        <div className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-transform duration-200 group-hover:rotate-3 ${toneClasses}`}>
           <Icon size={15} />
         </div>
       </div>

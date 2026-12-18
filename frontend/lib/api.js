@@ -1,5 +1,16 @@
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
+let unauthorizedHandler = null;
+let handlingUnauthorized = false;
+
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = typeof handler === "function" ? handler : null;
+}
+
+export function resetUnauthorizedState() {
+  handlingUnauthorized = false;
+}
+
 export class ApiError extends Error {
   constructor(message, status, payload) { 
     super(message); 
@@ -9,7 +20,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(path, { token, ...options } = {}) {
+export async function api(path, { token, skipAuthRedirect = false, ...options } = {}) {
   if (!API_URL) throw new Error("Backend URL is not configured. Copy .env.example to .env.local and set NEXT_PUBLIC_API_URL.");
   let response;
   try {
@@ -26,6 +37,12 @@ export async function api(path, { token, ...options } = {}) {
   const payload = type.includes("application/json") ? await response.json() : null;
   
   if (!response.ok) {
+    if (response.status === 401 && !skipAuthRedirect && token && unauthorizedHandler) {
+      if (!handlingUnauthorized) {
+        handlingUnauthorized = true;
+        unauthorizedHandler();
+      }
+    }
     const details = payload?.errors?.join(" ");
     throw new ApiError(details || payload?.message || "The request could not be completed.", response.status, payload);
   }

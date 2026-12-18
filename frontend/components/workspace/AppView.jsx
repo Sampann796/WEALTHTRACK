@@ -7,6 +7,7 @@ import { summarizePortfolio } from "../../lib/portfolio";
 import Header from "../layout/Header";
 import Sidebar from "../layout/Sidebar";
 import InvestmentModal from "../investments/InvestmentModal";
+import InvestmentDetailModal from "../investments/InvestmentDetailModal";
 import InvestmentsTab from "./InvestmentsTab";
 import OverviewTab from "./OverviewTab";
 import PortfolioTab from "./PortfolioTab";
@@ -25,6 +26,7 @@ export default function AppView({ user, token, onSignOut }) {
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
   const [showModal, setShowModal] = useState(false);
+  const [selectedInvestmentId, setSelectedInvestmentId] = useState(null);
   const [toast, setToast] = useState("");
   const [profile, setProfile] = useState(user || null);
   const [profileLoading, setProfileLoading] = useState(false);
@@ -126,7 +128,7 @@ export default function AppView({ user, token, onSignOut }) {
           setMobileOpen={setMobileOpen}
         />
 
-        <main className="mx-auto max-w-[1320px] px-5 py-7 md:px-9 md:py-9">
+        <main key={current} className="mx-auto max-w-[1320px] animate-workspace-enter px-5 py-7 md:px-9 md:py-9">
           {current === "Overview" && (
             <OverviewTab
               products={products}
@@ -148,6 +150,7 @@ export default function AppView({ user, token, onSignOut }) {
               error={investmentsError}
               onRetry={loadInvestments}
               onAdd={() => setShowModal(true)}
+              onSelect={(id) => setSelectedInvestmentId(id)}
             />
           )}
 
@@ -158,6 +161,7 @@ export default function AppView({ user, token, onSignOut }) {
               error={investmentsError}
               onRetry={loadInvestments}
               onAdd={() => setShowModal(true)}
+              onSelect={(id) => setSelectedInvestmentId(id)}
             />
           )}
 
@@ -200,10 +204,28 @@ export default function AppView({ user, token, onSignOut }) {
         />
       )}
 
+      {selectedInvestmentId && (
+        <InvestmentDetailModal
+          investmentId={selectedInvestmentId}
+          token={token}
+          onClose={() => setSelectedInvestmentId(null)}
+          onUpdated={(msg) => {
+            loadInvestments();
+            if (msg) setToast(msg);
+          }}
+          onDeleted={(deletedId, msg) => {
+            setSelectedInvestmentId(null);
+            setInvestments((prev) => prev.filter((item) => item.id !== deletedId));
+            loadInvestments();
+            if (msg) setToast(msg);
+          }}
+        />
+      )}
+
       {toast && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-[60] flex items-center gap-2 rounded-xl bg-deepteal px-4 py-3 text-[10px] font-semibold text-white shadow-xl"
+          className="fixed bottom-5 right-5 z-[60] flex items-center gap-2 rounded-xl bg-deepteal px-4 py-3 text-[10px] font-semibold text-white shadow-xl animate-toast-slide"
         >
           <span className="grid h-5 w-5 place-items-center rounded-full bg-teal">
             <Check size={12} />

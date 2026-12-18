@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { Plus, RefreshCw } from "lucide-react";
 import { money } from "../../lib/constants";
 import EmptyPortfolio from "../ui/EmptyPortfolio";
-
 /**
  * InvestmentsTab — Portfolio tab displaying the authenticated user's investments
  * with product filtering, date/amount sorting, and loading/error/empty states.
@@ -16,6 +15,7 @@ export default function InvestmentsTab({
   error = "",
   onRetry,
   onAdd,
+  onSelect,
 }) {
   const [productFilter, setProductFilter] = useState("ALL");
   const [sortBy, setSortBy] = useState("investment_date_desc");
@@ -52,7 +52,7 @@ export default function InvestmentsTab({
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="text-[11px] font-bold uppercase tracking-[.17em] text-teal">
-            Your portfolio
+            Your Investments
           </div>
           <h1 className="display mt-1 text-[28px] font-medium text-slateblue">
             Investments
@@ -67,7 +67,7 @@ export default function InvestmentsTab({
           className="flex items-center gap-2 rounded-lg bg-deepteal px-3 py-2.5 text-[10px] font-semibold text-white transition hover:bg-deepteal/90"
         >
           <Plus size={14} />
-          Add investment
+          Add new investment
         </button>
       </div>
 
@@ -150,7 +150,11 @@ export default function InvestmentsTab({
                     const current = Number(inv.current_value || 0);
                     const pl = current - invested;
                     return (
-                      <tr key={inv.id}>
+                      <tr
+                        key={inv.id}
+                        onClick={() => onSelect?.(inv.id)}
+                        className="cursor-pointer transition hover:bg-paper/60"
+                      >
                         <td className="py-3 pr-3 font-semibold text-slateblue">
                           {inv.investment_name || "Investment"}
                         </td>
