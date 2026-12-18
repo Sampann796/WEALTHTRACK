@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Check, LockKeyhole } from "lucide-react";
-import { api } from "../../lib/api";
-import { summarizePortfolio } from "../../lib/portfolio";
+import { api, fetchDashboard, fetchPortfolio } from "../../lib/api";
 import Header from "../layout/Header";
 import Sidebar from "../layout/Sidebar";
 import InvestmentModal from "../investments/InvestmentModal";
@@ -35,6 +34,12 @@ export default function AppView({ user, token, onSignOut }) {
   const [investments, setInvestments] = useState([]);
   const [investmentsLoading, setInvestmentsLoading] = useState(false);
   const [investmentsError, setInvestmentsError] = useState("");
+  const [dashboard, setDashboard] = useState(null);
+  const [dashboardLoading, setDashboardLoading] = useState(false);
+  const [dashboardError, setDashboardError] = useState("");
+  const [portfolio, setPortfolio] = useState(null);
+  const [portfolioLoading, setPortfolioLoading] = useState(false);
+  const [portfolioError, setPortfolioError] = useState("");
 
   async function loadProducts() {
     setProductsLoading(true);
@@ -62,11 +67,6 @@ export default function AppView({ user, token, onSignOut }) {
   const activeProducts = useMemo(
     () => products.filter((p) => p.is_active !== false),
     [products]
-  );
-
-  const portfolioSummary = useMemo(
-    () => summarizePortfolio(investments),
-    [investments]
   );
 
   async function refreshProfile(showSuccessMessage = false) {
@@ -104,9 +104,43 @@ export default function AppView({ user, token, onSignOut }) {
     }
   }
 
+  async function loadDashboard() {
+    if (!token) return;
+    setDashboardLoading(true);
+    setDashboardError("");
+    try {
+      const res = await fetchDashboard(token);
+      setDashboard(res?.data || null);
+    } catch (e) {
+      setDashboardError(e.message);
+    } finally {
+      setDashboardLoading(false);
+    }
+  }
+
+  async function loadPortfolio() {
+    if (!token) return;
+    setPortfolioLoading(true);
+    setPortfolioError("");
+    try {
+      const res = await fetchPortfolio(token);
+      setPortfolio(res?.data || null);
+    } catch (e) {
+      setPortfolioError(e.message);
+    } finally {
+      setPortfolioLoading(false);
+    }
+  }
+
+  function refreshAllWealthData() {
+    loadInvestments();
+    loadDashboard();
+    loadPortfolio();
+  }
+
   useEffect(() => {
     refreshProfile(false);
-    loadInvestments();
+    refreshAllWealthData();
   }, [token]);
 
   return (
@@ -131,11 +165,13 @@ export default function AppView({ user, token, onSignOut }) {
         <main key={current} className="mx-auto max-w-[1320px] animate-workspace-enter px-5 py-7 md:px-9 md:py-9">
           {current === "Overview" && (
             <OverviewTab
+              dashboard={dashboard}
+              dashboardLoading={dashboardLoading}
+              dashboardError={dashboardError}
+              onRetryDashboard={loadDashboard}
               products={products}
               productsLoading={productsLoading}
               productsError={productsError}
-              summary={portfolioSummary}
-              investmentsLoading={investmentsLoading}
               onAdd={() => setShowModal(true)}
               onNavigate={setCurrent}
               onRetryProducts={loadProducts}
@@ -156,12 +192,11 @@ export default function AppView({ user, token, onSignOut }) {
 
           {current === "Portfolio" && (
             <PortfolioTab
-              summary={portfolioSummary}
-              loading={investmentsLoading}
-              error={investmentsError}
-              onRetry={loadInvestments}
+              portfolio={portfolio}
+              loading={portfolioLoading}
+              error={portfolioError}
+              onRetry={loadPortfolio}
               onAdd={() => setShowModal(true)}
-              onSelect={(id) => setSelectedInvestmentId(id)}
             />
           )}
 
@@ -199,7 +234,7 @@ export default function AppView({ user, token, onSignOut }) {
           products={activeProducts}
           token={token}
           onClose={() => setShowModal(false)}
-          onCreated={loadInvestments}
+          onCreated={refreshAllWealthData}
           notify={setToast}
         />
       )}
@@ -210,13 +245,13 @@ export default function AppView({ user, token, onSignOut }) {
           token={token}
           onClose={() => setSelectedInvestmentId(null)}
           onUpdated={(msg) => {
-            loadInvestments();
+            refreshAllWealthData();
             if (msg) setToast(msg);
           }}
           onDeleted={(deletedId, msg) => {
             setSelectedInvestmentId(null);
             setInvestments((prev) => prev.filter((item) => item.id !== deletedId));
-            loadInvestments();
+            refreshAllWealthData();
             if (msg) setToast(msg);
           }}
         />

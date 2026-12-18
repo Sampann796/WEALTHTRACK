@@ -10,14 +10,19 @@ export default function MetricCard({
   detail,
   icon: Icon,
   tone = "teal",
+  valueClassName = "text-slateblue",
   locked = false,
 }) {
   const toneClasses =
-    tone === "rose"
-      ? "bg-rose/10 text-rose"
-      : tone === "slate"
-        ? "bg-slateblue/10 text-slateblue"
-        : "bg-teal/10 text-teal";
+    tone === "emerald"
+      ? "bg-emerald-50 text-emerald-600"
+      : tone === "red"
+        ? "bg-red-50 text-red-600"
+        : tone === "rose"
+          ? "bg-rose/10 text-rose"
+          : tone === "slate"
+            ? "bg-slateblue/10 text-slateblue"
+            : "bg-teal/10 text-teal";
 
   return (
     <div className="animate-card-enter relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#E8ECEB] bg-white p-5 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-slateblue/15 hover:shadow-md">
@@ -30,7 +35,7 @@ export default function MetricCard({
         </div>
       </div>
 
-      <div className="display mt-4 text-[26px] font-semibold tracking-[-.03em] text-slateblue tabular-nums">
+      <div className={`display mt-4 text-[26px] font-semibold tracking-[-.03em] tabular-nums ${valueClassName}`}>
         {value}
       </div>
 

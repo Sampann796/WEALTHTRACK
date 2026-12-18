@@ -67,8 +67,33 @@ export function summarizePortfolio(investments = []) {
   };
 }
 
+import { money } from "./constants";
+
 export function formatReturnPct(pct) {
-  const safe = Number.isFinite(pct) ? pct : 0;
+  const safe = Number.isFinite(Number(pct)) ? Number(pct) : 0;
   const sign = safe > 0 ? "+" : "";
   return `${sign}${safe.toFixed(2)}%`;
+}
+
+export function formatSignedMoney(amount) {
+  const num = Number(amount || 0);
+  if (!Number.isFinite(num) || num === 0) {
+    return money.format(0);
+  }
+  if (num > 0) {
+    return `+${money.format(num)}`;
+  }
+  return `-${money.format(Math.abs(num))}`;
+}
+
+export function deriveProductMetrics(investedAmount, currentValue) {
+  const investedCents = Math.round(Number(investedAmount || 0) * 100);
+  const currentCents = Math.round(Number(currentValue || 0) * 100);
+  const profitCents = currentCents - investedCents;
+  const profitLoss = profitCents / 100;
+  const returnPct =
+    investedCents > 0
+      ? Math.round((profitCents / investedCents) * 10000) / 100
+      : 0;
+  return { profitLoss, returnPct };
 }

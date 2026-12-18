@@ -24,5 +24,15 @@ export const NAV_ITEMS = [
 export const money = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
-  maximumFractionDigits: 0,
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
 });
+
+export const ALLOCATION_COLORS = [
+  "#168578",
+  "#2F4454",
+  "#D987A1",
+  "#0284C7",
+  "#D97706",
+  "#7C3AED",
+];
